@@ -5,13 +5,13 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-001.
+**Current focus:** TD-002.
 
 ## Milestones
 
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
-| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Not started |
+| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | In progress (1/5) |
 | 1 | Stage 1 | Core MVP: one road, one enemy, one tower | Not started |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
@@ -23,10 +23,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-001 — Project scaffold and quality gates
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** —
+- **Status:** DONE · **Priority:** P0 · **Depends on:** —
 - **Scope:** Initialize the npm project, strict TypeScript, Vite, Three.js, Vitest, and ESLint. Add `dev`, `build`, `preview`, `lint`, `typecheck`, and `test` scripts. Create a minimal `src/main.ts` that mounts a canvas.
 - **Done when:** a clean install works; `npm run dev` serves a blank canvas; `npm run build`, `npm run typecheck`, `npm run lint`, and `npm run test` pass; no TypeScript errors in application code.
 - **OpenSpec change:** `td-001-project-scaffold`
+- **Archived:** `openspec/changes/archive/2026-11-29-td-001-project-scaffold/`
 
 ### TD-002 — Base 3D scene
 
