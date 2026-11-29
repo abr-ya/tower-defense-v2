@@ -1,0 +1,26 @@
+# Verification Backlog
+
+This file records manual checks that cannot be fully covered by automated tests: rendering, camera, input, visual readability, audio, and full playthroughs.
+
+Add a row when an item reaches implementation. A backlog item is not `DONE` while a related check is `PENDING` or `FAILED`.
+
+Status values: `PENDING`, `CONFIRMED`, `FAILED`, `WAIVED` (with a reason).
+
+| ID | Backlog item | Check | Status | Notes |
+| --- | --- | --- | --- | --- |
+| VB-001 | TD-002 | Resize the window at several sizes; the scene stays undistorted and the camera framing remains usable. | PENDING | |
+| VB-002 | TD-101 | The visible road matches the waypoint route; enemies stay on the road at corners and near the goal. | PENDING | |
+| VB-003 | TD-104 | Tower targeting feels predictable; projectiles and hits are readable at normal camera distance. | PENDING | |
+| VB-004 | TD-105 | Complete a win, a loss, and a restart without reloading the page; no entities or state carry over. | PENDING | |
+| VB-005 | TD-106 | Shoot, hit, and death cues are audible, correctly timed, and free of autoplay errors. | PENDING | |
+| VB-006 | TD-107 | All six MVP success criteria from `docs/PROJECT.md` are confirmed in one session. | PENDING | |
+| VB-007 | TD-405 | Play the full two-lane map through twelve waves; check lane distribution, cross-lane targeting, leaks, and wave completion. | PENDING | |
+| VB-008 | TD-505 | The night scene stays at the target frame rate on the baseline machine with torches and combat effects active. | PENDING | |
+| VB-009 | TD-605 | Complete a final twelve-wave run in the target browsers; check balance, readability, pause/restart, and console errors. | PENDING | |
+
+## Adding a check
+
+- Link it to one backlog item.
+- State the exact scenario and what the tester should observe.
+- Record the browser, hardware, and result in `Notes` when confirmed or failed.
+- If a check is waived, record who approved the waiver and why.

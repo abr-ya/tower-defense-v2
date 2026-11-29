@@ -1,0 +1,331 @@
+# Backlog
+
+One backlog item equals one OpenSpec change and one review cycle. Work top-down inside a milestone, and do not start a milestone until the previous one is accepted. If an item grows beyond a reviewable change, split it before implementation.
+
+Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
+Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
+
+**Current focus:** TD-001.
+
+## Milestones
+
+| Milestone | Plan stage | Outcome | Status |
+| --- | --- | --- | --- |
+| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Not started |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | Not started |
+| 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
+| 3 | Stage 3 | Four tower types and first balance pass | Not started |
+| 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
+| 5 | Stage 5 | Day/sunset/night lighting and atmosphere | Not started |
+| 6 | Stage 6 | Audio, effects, animation, UI polish, final QA | Not started |
+
+## Milestone 0 — Project and technical shell
+
+### TD-001 — Project scaffold and quality gates
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** —
+- **Scope:** Initialize the npm project, strict TypeScript, Vite, Three.js, Vitest, and ESLint. Add `dev`, `build`, `preview`, `lint`, `typecheck`, and `test` scripts. Create a minimal `src/main.ts` that mounts a canvas.
+- **Done when:** a clean install works; `npm run dev` serves a blank canvas; `npm run build`, `npm run typecheck`, `npm run lint`, and `npm run test` pass; no TypeScript errors in application code.
+- **OpenSpec change:** `td-001-project-scaffold`
+
+### TD-002 — Base 3D scene
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-001
+- **Scope:** Create the renderer, perspective camera, ambient and directional light, ground plane, color management, and resize handling with a capped device pixel ratio.
+- **Done when:** the scene renders without console errors; resizing preserves aspect ratio and does not distort the view; the renderer cleans up on hot reload.
+- **OpenSpec change:** `td-002-base-scene`
+
+### TD-003 — Game loop and state shell
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-002
+- **Scope:** Add a loop that updates simulation with a clamped delta and renders separately. Introduce `GameState` with phase, castle lives, money, and wave number, plus a reset hook.
+- **Done when:** the loop advances state independently of frame rate; reset restores initial values; a unit test covers state reset.
+- **OpenSpec change:** `td-003-game-loop-state`
+
+### TD-004 — Minimal HUD
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-003
+- **Scope:** Add a DOM/CSS overlay for castle lives, money, wave number, a start-wave button, and a short status message. Subscribe it to state changes.
+- **Done when:** the HUD reflects state updates; the start button is disabled while a wave is active; the layout holds at different window sizes.
+- **OpenSpec change:** `td-004-minimal-hud`
+
+### TD-005 — Test and smoke baseline
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-001, TD-003
+- **Scope:** Configure Vitest, add first unit tests for state and economy primitives, and add the manual smoke checklist template to the verification backlog.
+- **Done when:** `npm run test` runs locally and in a clean checkout; the smoke checklist exists and is referenced by the workflow.
+- **OpenSpec change:** `td-005-test-smoke-baseline`
+
+## Milestone 1 — Core MVP
+
+### TD-101 — Single-road map and tower pads
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-002, TD-003
+- **Scope:** Define a map with one polyline route, one spawn point, one goal, and four fixed tower pads. Render ground and road from map data. Keep the map definition free of Three.js types.
+- **Done when:** the route can be sampled for movement; four pads are exposed to placement logic; the road visually matches the waypoints; no rendering types leak into map data.
+- **OpenSpec change:** `td-101-single-road-map`
+
+### TD-102 — Enemy movement, health, and leaks
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-101, TD-003
+- **Scope:** Add an enemy runtime entity with waypoint movement, speed, health, a world-space health bar, and a goal leak that removes one castle life and despawns the enemy. Add a debug control to spawn one or two enemies.
+- **Done when:** an enemy follows the route and faces its travel direction; health is visible; a leak reduces lives exactly once; the enemy is removed; unit tests cover path progress and leak handling.
+- **OpenSpec change:** `td-102-enemy-movement-health`
+
+### TD-103 — Tower placement on pads
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-101, TD-004
+- **Scope:** Add one basic archer tower prototype, a tower shop button, pad selection, cost deduction, occupancy checks, invalid-placement feedback, and cancel behavior.
+- **Done when:** a tower can be placed only on an empty pad with enough money; the cost is deducted exactly once; occupied pads and insufficient funds are rejected with feedback; the placed tower is visible.
+- **OpenSpec change:** `td-103-tower-placement`
+
+### TD-104 — Tower combat, projectiles, and rewards
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-102, TD-103
+- **Scope:** Implement range checks, target selection by route progress, fire interval, projectile travel, hit damage, death removal, and a kill reward. The MVP archer can target air so later flying enemies are supported.
+- **Done when:** a tower acquires and kills an enemy; the reward is granted exactly once; projectiles are visible; a tower with no valid target stays idle; unit tests cover targeting, damage, and reward.
+- **OpenSpec change:** `td-104-tower-combat`
+
+### TD-105 — Wave trigger, victory, defeat, and restart
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-102, TD-104
+- **Scope:** Add a start-wave button that spawns a small group, wave completion when all spawned enemies are dead or have leaked, victory after the final MVP wave, defeat at zero castle lives, and a restart that resets state and the world.
+- **Done when:** the full loop is repeatable without a page reload; victory and defeat overlays appear correctly; restart clears enemies, projectiles, and economy state back to starting values.
+- **OpenSpec change:** `td-105-mvp-match-loop`
+
+### TD-106 — MVP sound cues
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-104
+- **Scope:** Add an audio manager with shoot, hit, and enemy-death cues. Unlock audio on the first user gesture and expose a simple volume or mute control.
+- **Done when:** cues play on the matching gameplay events; no autoplay errors occur before user interaction; mute works; audio does not affect simulation.
+- **OpenSpec change:** `td-106-mvp-sound`
+
+### TD-107 — MVP acceptance pass
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-105, TD-106
+- **Scope:** Play through the MVP, tune placeholder values, fix defects, and confirm all six success criteria from `PROJECT.md`.
+- **Done when:** all six MVP criteria are confirmed; quality gates pass; known issues are documented; the verification backlog is updated.
+- **OpenSpec change:** `td-107-mvp-acceptance`
+
+## Milestone 2 — Enemies and waves
+
+### TD-201 — Data-driven enemy definitions
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-102
+- **Scope:** Introduce typed enemy definitions with health, speed, armor, flying flag, reward, leak damage, and visual key. Add a factory and migrate the MVP enemy to the new model.
+- **Done when:** a new enemy can be added through configuration; definitions contain no rendering types; content validation tests reject duplicate IDs and invalid values.
+- **OpenSpec change:** `td-201-enemy-definitions`
+
+### TD-202 — Orc, goblin, and armored orc
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-201
+- **Scope:** Add the regular orc, fast goblin, and armored orc. Apply armor mitigation to arrow damage. Give each a distinct placeholder visual and HUD-independent stats.
+- **Done when:** all three spawn, move, and die correctly; the armored orc takes reduced arrow damage; rewards and leak damage match configuration; tests cover armor mitigation.
+- **OpenSpec change:** `td-202-ground-enemy-roster`
+
+### TD-203 — Flying wyvern and air targeting
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-201, TD-104
+- **Scope:** Add the wyvern with a flying flag and visual altitude. Filter targets by each tower's `targetsAir` capability.
+- **Done when:** the wyvern follows the route above ground; ground-only towers ignore it; air-capable towers attack it; targeting-filter tests pass.
+- **OpenSpec change:** `td-203-flying-wyvern`
+
+### TD-204 — Ogre chieftain mini-boss
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-201, TD-202
+- **Scope:** Add the ogre chieftain as a slow, high-health mini-boss with high leak damage, a larger reward, and a larger placeholder model.
+- **Done when:** the ogre survives multiple hits and dies correctly; its reward and leak damage match configuration; it is visually distinguishable from regular enemies.
+- **OpenSpec change:** `td-204-ogre-chieftain`
+
+### TD-205 — Wave system and scheduling
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-201, TD-105
+- **Scope:** Add data-driven wave definitions with groups of enemy type, count, interval, delay, and optional lane. Implement inter-wave pauses, wave start, completion detection, and remaining-enemy tracking.
+- **Done when:** waves spawn in the configured order and complete reliably; the HUD shows the current wave and remaining enemies; scheduling tests pass.
+- **OpenSpec change:** `td-205-wave-system`
+
+### TD-206 — Twelve-wave schedule and difficulty curve
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-205, TD-202, TD-203, TD-204
+- **Scope:** Configure twelve waves using the Stage 2 enemy roster, with gradually increasing pressure and rewards. Keep one road and one archer tower for this stage. Tag each wave as day, sunset, or night for later lighting work.
+- **Done when:** twelve waves are configured and playable; a smoke run reaches the late waves; rewards support reasonable tower growth; no wave is empty or immediately trivial.
+- **OpenSpec change:** `td-206-twelve-wave-schedule`
+
+## Milestone 3 — Four tower types
+
+### TD-301 — Tower definitions and tower shop
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-103, TD-104, TD-201
+- **Scope:** Introduce typed tower definitions with cost, range, fire interval, damage, projectile speed, air targeting, effect type, and visual key. Build a four-slot tower shop with affordability states and a stats panel.
+- **Done when:** tower behavior is driven by configuration; the shop shows costs and disabled states correctly; no hardcoded per-tower branches are required for basic stats.
+- **OpenSpec change:** `td-301-tower-definitions-shop`
+
+### TD-302 — Archer tower
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-301
+- **Scope:** Convert the MVP tower into the archer tower: high fire rate, medium range, single-target damage, and both ground and air targeting. Its intended strength is sustained damage against normal orcs and fast goblins.
+- **Done when:** archer stats match configuration; it is clearly distinct from the other towers and performs best against unarmored ground enemies in the balance pass; targeting and damage tests pass.
+- **OpenSpec change:** `td-302-archer-tower`
+
+### TD-303 — Catapult tower
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-301
+- **Scope:** Add the catapult with slow reload, area damage, and ground-only targeting. Add an arcing projectile and a blast radius.
+- **Done when:** a hit damages multiple ground enemies in the radius; flying enemies are ignored; the projectile arc and impact are readable; area-damage tests pass.
+- **OpenSpec change:** `td-303-catapult-tower`
+
+### TD-304 — Ice mage tower
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-301
+- **Scope:** Add the ice mage with direct damage and a slow status effect. Define slow factor, duration, and refresh behavior. Support ground and air targets. Add one group-control option: an area slow or a brief freeze; implement the simpler option and document the choice.
+- **Done when:** slowed enemies move at the configured reduced speed; the effect expires; refresh does not stack unintentionally; the group-control option can affect multiple enemies in its area; status tests pass and the effect is visually readable.
+- **OpenSpec change:** `td-304-ice-mage-tower`
+
+### TD-305 — Ballista tower
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-301, TD-203
+- **Scope:** Add the ballista with high single-target damage, long range, and effectiveness against armored and large enemies. Record the air-targeting decision in config and docs; the initial proposal is ground-only so wyverns require other towers.
+- **Done when:** the ballista deals high single-target damage and is effective against armored targets; its air capability is explicit and covered by a test; the decision is documented.
+- **OpenSpec change:** `td-305-ballista-tower`
+
+### TD-306 — Tower feedback and info panel
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-302, TD-303, TD-304, TD-305
+- **Scope:** Add selected tower and pad highlight, range ring, firing recoil, muzzle and projectile feedback, tower stats panel, and sound hooks for each tower.
+- **Done when:** the selected tower and pad are clearly highlighted; a selected tower shows its range and stats; firing and impact feedback are visible; the panel does not obscure the play area; each tower has a distinct audio hook.
+- **OpenSpec change:** `td-306-tower-feedback`
+
+### TD-307 — First balance pass
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-302–TD-306, TD-206
+- **Scope:** Tune tower costs, damage, range, reload, enemy health, rewards, and wave composition. Document assumptions and known outliers; do not aim for perfect balance.
+- **Done when:** each tower has a clear role; no single tower trivializes every wave; a full smoke run is possible; tuning decisions are recorded in the change.
+- **OpenSpec change:** `td-307-first-balance-pass`
+
+## Milestone 4 — Full map
+
+### TD-401 — Two-lane routing
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-101, TD-205
+- **Scope:** Define two independent waypoint routes from the forest to the castle gate, configurable spawn distribution, lane assignment, and lane-aware progress. Towers may target enemies on either lane when in range.
+- **Done when:** enemies use the correct route; lane distribution is configurable; there is no cross-route teleporting; routing and lane-assignment tests pass.
+- **OpenSpec change:** `td-401-two-lane-routing`
+
+### TD-402 — River, bridges, and castle terrain
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-401
+- **Scope:** Add the river, two bridges aligned with the routes, castle walls, and gates at the convergence point. Keep route and pad contracts unchanged.
+- **Done when:** each route crosses its bridge; the castle sits at the goal; no terrain clips through roads, bridges, or enemies; performance remains acceptable.
+- **OpenSpec change:** `td-402-river-bridges-castle`
+
+### TD-403 — Final tower pad layout
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-401, TD-103
+- **Scope:** Place the final tower pads along both roads, validate coverage and overlap, and keep the pad list data-driven.
+- **Done when:** every pad accepts placement; pads cover meaningful route segments without overlapping; no pad blocks the road or sits outside the playable area.
+- **OpenSpec change:** `td-403-final-tower-pads`
+
+### TD-404 — Forest and environment decoration
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-402
+- **Scope:** Add trees, rocks, riverbanks, walls, gates, and other environment props. Use instancing or shared geometry for repeated objects. Keep the roads and enemies readable.
+- **Done when:** the scene reads as a dark forest with a river and castle; repeated props do not tank performance; decorations do not hide enemies or tower pads.
+- **OpenSpec change:** `td-404-environment-decoration`
+
+### TD-405 — Full-map gameplay verification
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-401–TD-404, TD-307
+- **Scope:** Play the full map through twelve waves with both lanes, all enemy types, and all towers. Verify targeting across lanes, lane distribution, leaks, wave completion, and camera framing.
+- **Done when:** no route, targeting, leak, or wave-completion defects remain; the full-map run is recorded in the verification backlog.
+- **OpenSpec change:** `td-405-full-map-verification`
+
+## Milestone 5 — Time of day and atmosphere
+
+### TD-501 — Time-of-day state machine
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-205, TD-401
+- **Scope:** Map waves 1–5 to day, waves 6–8 to sunset, and waves 9–12 to night. Expose the current phase to lighting, audio, and effects as a one-time transition per boundary.
+- **Done when:** the correct phase is active for every wave; transitions trigger once; phase tests pass.
+- **OpenSpec change:** `td-501-time-of-day`
+
+### TD-502 — Sky, lighting, and fog transitions
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-501, TD-002
+- **Scope:** Interpolate sky color, fog, ambient light, and directional light color and intensity between day, sunset, and night. Add shadows only if performance allows.
+- **Done when:** transitions are smooth and the battlefield stays readable; no frame-rate regression beyond the agreed budget.
+- **OpenSpec change:** `td-502-lighting-transitions`
+
+### TD-503 — Torches and local lights
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-501, TD-402
+- **Scope:** Add torch props at the castle, gates, and along the roads, with emissive materials and a bounded number of point lights. Add a subtle flicker.
+- **Done when:** night roads and key structures are readable; the light count is capped; there are no obvious light leaks or shadow artifacts.
+- **OpenSpec change:** `td-503-torches-local-lights`
+
+### TD-504 — Combat light effects
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-503, TD-104, TD-304
+- **Scope:** Add pooled light flashes for magic, projectiles, and explosions, with colors matching damage types.
+- **Done when:** combat effects are visible at night; the effect pool is bounded; no per-frame allocations occur in the hot path.
+- **OpenSpec change:** `td-504-combat-light-effects`
+
+### TD-505 — Lighting performance pass
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-502–TD-504
+- **Scope:** Profile the night scene, cap pixel ratio, shadows, and dynamic lights, and add a quality setting if needed.
+- **Done when:** the night scene meets the target frame rate on the baseline machine; the chosen limits and quality settings are documented.
+- **OpenSpec change:** `td-505-lighting-performance`
+
+## Milestone 6 — Audio, effects, and polish
+
+### TD-601 — Full audio content pass
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-106, TD-307, TD-501
+- **Scope:** Add distinct sounds for each tower, enemy type, hit type, defeat, forest, river, and night ambience, and music transitions between day phases.
+- **Done when:** key events have distinct, audible sounds; ambience matches the current environment and phase; there is no clipping; music transitions follow the time-of-day phase.
+- **OpenSpec change:** `td-601-full-audio`
+
+### TD-602 — Combat visual effects
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-104, TD-304, TD-504
+- **Scope:** Add projectile trails, explosions, ice effects, sparks, smoke, and spawn/death effects. Use pooling and clean up completed effects.
+- **Done when:** effects match damage types and tower identity; they do not reduce the target frame rate; no lingering objects remain after a wave.
+- **OpenSpec change:** `td-602-combat-vfx`
+
+### TD-603 — Animation pass
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-202–TD-204, TD-302–TD-305
+- **Scope:** Add enemy walk, attack, and death animations; tower recoil or rotation; and gate damage feedback. Replace placeholder motion where it improves readability.
+- **Done when:** animations loop cleanly, enemies do not slide, and attack/death timing matches gameplay events.
+- **OpenSpec change:** `td-603-animation-pass`
+
+### TD-604 — UI and UX polish
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-004, TD-307
+- **Scope:** Add pause/resume, restart, victory and defeat screens, wave preview, tower stats, volume settings, and general HUD cleanup.
+- **Done when:** pause freezes simulation without breaking rendering; restart is robust; overlays are readable; no input or state can get stuck.
+- **OpenSpec change:** `td-604-ui-ux-polish`
+
+### TD-605 — Full balance and final QA
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-601–TD-604, TD-405, TD-505
+- **Scope:** Tune all twelve waves, towers, enemies, and economy. Run performance and cross-browser checks, fix blockers, and complete final testing.
+- **Done when:** a complete twelve-wave run is playable; no blocking defects remain; quality gates pass; the final verification record is confirmed.
+- **OpenSpec change:** `td-605-balance-final-qa`
+
+### TD-606 — Final art and environment polish
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-404, TD-603
+- **Scope:** Improve models, materials, and environment composition. Add LOD or instancing where needed and keep visual consistency across towers, enemies, and terrain.
+- **Done when:** the visual quality target is met; no performance regression is introduced; all content remains readable during night waves.
+- **OpenSpec change:** `td-606-final-art-polish`
+
+## Post-v1 candidates (not scheduled)
+
+These items are deliberately outside v1. They need a new backlog item and an approved OpenSpec change before any work begins.
+
+- Tower upgrades and branching improvements
+- A deeper economy with multiple resources or meta-progression
+- A full menu, settings, and saved progress
+- Additional maps or a campaign
+- Touch controls if the target expands to mobile browsers
