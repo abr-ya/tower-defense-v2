@@ -4,7 +4,7 @@ Browser-based 3D tower defence game built with TypeScript and Three.js. The play
 
 ## Project status
 
-Pre-implementation. The repository contains the product plan, architecture notes, delivery backlog, and an initialized OpenSpec workspace. Stage 0 (project scaffold and technical shell) is the next step.
+Stage 0 scaffold is in place: Vite, strict TypeScript, Three.js, Vitest, and ESLint with a minimal canvas shell. The next item is TD-002 (base 3D scene).
 
 ## Development approach
 
@@ -69,7 +69,7 @@ npm run test
 npm run build
 ```
 
-TD-001 establishes these scripts. Until the scaffold lands, the commands above are the target contract for the project.
+TD-001 establishes these scripts; they are the project's quality gate. Use `npm run preview` to serve the production build after `npm run build`.
 
 ## Documentation
 

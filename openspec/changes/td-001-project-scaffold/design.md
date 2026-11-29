@@ -44,7 +44,7 @@ Configure Vitest with the Node environment and `passWithNoTests: true`. TD-001 h
 
 ### ESLint flat config without a formatter dependency
 
-Use ESLint 9 flat config with `@eslint/js` and `typescript-eslint` recommended rules. Do not add Prettier in this item; formatting is not a delivery risk yet and a formatter would expand the dependency and configuration surface. Revisit if formatting drift becomes a real problem.
+Use the current stable ESLint flat config with `@eslint/js` and `typescript-eslint` recommended rules. Do not add Prettier in this item; formatting is not a delivery risk yet and a formatter would expand the dependency and configuration surface. Revisit if formatting drift becomes a real problem.
 
 ### Keep the source tree minimal
 
