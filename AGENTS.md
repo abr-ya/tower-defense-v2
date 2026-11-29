@@ -46,6 +46,14 @@ Read `docs/PROJECT.md`, `docs/ARCHITECTURE.md`, and `docs/BACKLOG.md` before pro
 - Record manual checks that cannot be automated in `docs/VERIFICATION-BACKLOG.md`.
 - An item is `DONE` only when its acceptance criteria are met, `lint`/`typecheck`/`test`/`build` pass, the smoke check is confirmed, the OpenSpec change is archived, and the backlog is updated.
 
+## Feature summary after archive
+
+After a successful archive commit, output a short feature summary in English:
+
+- Start with the branch name on its own line, for example `Branch: \`feature-001-project-scaffold\``.
+- Follow with 4-5 sentences describing what the feature delivered, the key verification performed, and the next step.
+- Keep it concise and user-facing; do not repeat the full changelog or file list.
+
 ## Token and context economy
 
 - Start from one backlog item. Load only that item, the relevant sections of `docs/PROJECT.md` and `docs/ARCHITECTURE.md`, and the files likely to change.
