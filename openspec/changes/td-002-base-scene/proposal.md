@@ -29,5 +29,5 @@ None.
 - `src/main.ts` becomes the bootstrap for the rendering layer.
 - New rendering modules under `src/render/` for scene and renderer setup.
 - `src/style.css` may need small adjustments for the canvas surface.
-- No new dependencies: `three` is already installed.
+- Adds `@types/three` as a dev dependency for TypeScript declarations; no runtime dependencies are added.
 - No game rules or simulation behavior is introduced.

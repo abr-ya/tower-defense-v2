@@ -4,7 +4,7 @@ Browser-based 3D tower defence game built with TypeScript and Three.js. The play
 
 ## Project status
 
-Stage 0 scaffold is in place: Vite, strict TypeScript, Three.js, Vitest, and ESLint with a minimal canvas shell. The next item is TD-002 (base 3D scene).
+Stage 0 is in progress: the scaffold and base 3D viewport are in place. TD-003 (game loop and state) is the next item.
 
 ## Development approach
 

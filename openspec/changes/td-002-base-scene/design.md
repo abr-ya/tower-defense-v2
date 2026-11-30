@@ -28,6 +28,8 @@ See `proposal.md` for motivation. TD-001 provides a strict TypeScript/Vite shell
 
 Create `WebGLRenderer` with `{ canvas }` using the `#game` element from `index.html`. This preserves the TD-001 DOM contract, avoids inserting a second canvas, and keeps CSS sizing in one place. Alternative considered: let Three.js create its own canvas and append it; that would duplicate the existing element and complicate HMR cleanup.
 
+The installed Three.js version does not ship TypeScript declarations, so `@types/three` is added as a dev dependency. It affects type checking only and adds no runtime code.
+
 ### Separate pure viewport metrics from Three.js setup
 
 Add a small pure module that calculates `{ width, height, pixelRatio }` from window dimensions and `devicePixelRatio`, capping the ratio at 2. The Three.js viewport module consumes those metrics. This makes the DPR and zero-size edge cases unit-testable without a browser or WebGL context. Alternative considered: inline the math in the resize handler and rely only on manual checks; that leaves the easiest-to-regress rule untested.
