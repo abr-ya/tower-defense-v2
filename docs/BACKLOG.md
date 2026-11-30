@@ -5,13 +5,13 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-002.
+**Current focus:** TD-003.
 
 ## Milestones
 
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
-| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | In progress (1/5) |
+| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | In progress (2/5) |
 | 1 | Stage 1 | Core MVP: one road, one enemy, one tower | Not started |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
@@ -31,10 +31,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-002 — Base 3D scene
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-001
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-001
 - **Scope:** Create the renderer, perspective camera, ambient and directional light, ground plane, color management, and resize handling with a capped device pixel ratio.
 - **Done when:** the scene renders without console errors; resizing preserves aspect ratio and does not distort the view; the renderer cleans up on hot reload.
 - **OpenSpec change:** `td-002-base-scene`
+- **Archived:** `openspec/changes/archive/2026-11-30-td-002-base-scene/`
 
 ### TD-003 — Game loop and state shell
 

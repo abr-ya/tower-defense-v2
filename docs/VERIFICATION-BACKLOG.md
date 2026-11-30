@@ -9,7 +9,7 @@ Status values: `PENDING`, `CONFIRMED`, `FAILED`, `WAIVED` (with a reason).
 | ID | Backlog item | Check | Status | Notes |
 | --- | --- | --- | --- | --- |
 | VB-001 | TD-001 | The dev server serves the game shell; the canvas fills the viewport; the page has no console errors. | CONFIRMED | Chrome headless, 764x485 viewport; canvas 764x485; no console errors. |
-| VB-002 | TD-002 | Resize the window at several sizes; the scene stays undistorted and the camera framing remains usable. | PENDING | |
+| VB-002 | TD-002 | Resize the window at several sizes; the scene stays undistorted and the camera framing remains usable. | CONFIRMED | Headless Chrome: lit ground/grid rendered; 900x600 at DPR 3 produced a 1800x1200 canvas (ratio capped at 2); one canvas after reload; no console errors. |
 | VB-003 | TD-101 | The visible road matches the waypoint route; enemies stay on the road at corners and near the goal. | PENDING | |
 | VB-004 | TD-104 | Tower targeting feels predictable; projectiles and hits are readable at normal camera distance. | PENDING | |
 | VB-005 | TD-105 | Complete a win, a loss, and a restart without reloading the page; no entities or state carry over. | PENDING | |
