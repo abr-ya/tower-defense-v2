@@ -18,6 +18,7 @@ Status values: `PENDING`, `CONFIRMED`, `FAILED`, `WAIVED` (with a reason).
 | VB-008 | TD-405 | Play the full two-lane map through twelve waves; check lane distribution, cross-lane targeting, leaks, and wave completion. | PENDING | |
 | VB-009 | TD-505 | The night scene stays at the target frame rate on the baseline machine with torches and combat effects active. | PENDING | |
 | VB-010 | TD-605 | Complete a final twelve-wave run in the target browsers; check balance, readability, pause/restart, and console errors. | PENDING | |
+| VB-011 | TD-003 | The loop advances continuously in the dev server and a module reload restarts it cleanly with a single canvas and no console errors. | CONFIRMED | Headless Chromium 158 with SwiftShader: 60 frames in 1.5 s; 111 frames after a source edit/reload; one canvas; no console errors. The edit triggered a full page reload because `main.ts` is not a self-accepting HMR boundary; loop dispose is covered by unit tests. |
 
 ## Adding a check
 

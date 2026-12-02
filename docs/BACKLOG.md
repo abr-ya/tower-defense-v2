@@ -5,13 +5,13 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-003.
+**Current focus:** TD-004.
 
 ## Milestones
 
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
-| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | In progress (2/5) |
+| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | In progress (3/5) |
 | 1 | Stage 1 | Core MVP: one road, one enemy, one tower | Not started |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
@@ -39,10 +39,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-003 — Game loop and state shell
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-002
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-002
 - **Scope:** Add a loop that updates simulation with a clamped delta and renders separately. Introduce `GameState` with phase, castle lives, money, and wave number, plus a reset hook.
 - **Done when:** the loop advances state independently of frame rate; reset restores initial values; a unit test covers state reset.
 - **OpenSpec change:** `td-003-game-loop-state`
+- **Archived:** `openspec/changes/archive/2026-12-02-td-003-game-loop-state/`
 
 ### TD-004 — Minimal HUD
 

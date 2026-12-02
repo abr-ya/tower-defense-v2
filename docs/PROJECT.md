@@ -85,7 +85,7 @@ These are intentionally unscheduled and require a new backlog item before implem
 
 | Stage | Goal | Status |
 | --- | --- | --- |
-| 0 | Project scaffold, base scene, loop, HUD | Not started |
+| 0 | Project scaffold, base scene, loop, HUD | In progress (3/5) |
 | 1 | Core MVP: one road, one enemy, one tower | Not started |
 | 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Four tower types and first balance pass | Not started |

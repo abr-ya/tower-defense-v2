@@ -20,6 +20,11 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Generated agent integration files
+.agents/
+.claude/
+.codex/
+
 # Editor and OS
 .idea/
 .vscode/*
