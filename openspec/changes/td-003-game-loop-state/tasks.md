@@ -2,8 +2,8 @@
 
 ## 1. Game state
 
-- [ ] 1.1 Add `src/game/state.ts` with the `GamePhase` union, `GameState` interface, `INITIAL_GAME_STATE` constants, `createGameState()`, and an in-place `resetGameState(state)`; verify `npm run typecheck` passes.
-- [ ] 1.2 Add `src/game/state.test.ts` covering initial values, reset from an active wave, reset from victory or defeat, and preservation of the object reference; verify `npm run test` passes.
+- [x] 1.1 Add `src/game/state.ts` with the `GamePhase` union, `GameState` interface, `INITIAL_GAME_STATE` constants, `createGameState()`, and an in-place `resetGameState(state)`; verify `npm run typecheck` passes.
+- [x] 1.2 Add `src/game/state.test.ts` covering initial values, reset from an active wave, reset from victory or defeat, and preservation of the object reference; verify `npm run test` passes.
 
 ## 2. Game loop
 
@@ -12,13 +12,13 @@
 
 ## 3. Integration
 
-- [ ] 3.1 Wire the loop in `src/main.ts`: create the viewport, start a loop whose `render` calls `viewport.render()`, and on hot reload or teardown stop the loop before disposing the viewport; verify `npm run dev` shows a continuous loop in the browser performance panel with no console errors.
-- [ ] 3.2 Fix the `docs/PROJECT.md` delivery-stage table so Stage 0 matches `docs/BACKLOG.md` and update the README status to point at TD-004; verify both files name the same next item.
+- [x] 3.1 Wire the loop in `src/main.ts`: create the viewport, start a loop whose `render` calls `viewport.render()`, and on hot reload or teardown stop the loop before disposing the viewport; verify `npm run dev` shows a continuous loop in the browser performance panel with no console errors.
+- [x] 3.2 Fix the `docs/PROJECT.md` delivery-stage table so Stage 0 matches `docs/BACKLOG.md` and update the README status to point at TD-004; verify both files name the same next item.
 
 ## 4. Verification and documentation
 
-- [ ] 4.1 Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, and `openspec validate td-003-game-loop-state --strict`; verify every command succeeds.
-- [ ] 4.2 Confirm in a browser that the loop advances and HMR restarts cleanly, then record the check as `VB-011` for TD-003 in `docs/VERIFICATION-BACKLOG.md`; verify the row is no longer pending.
+- [x] 4.1 Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build`, and `openspec validate td-003-game-loop-state --strict`; verify every command succeeds.
+- [x] 4.2 Confirm in a browser that the loop advances and HMR restarts cleanly, then record the check as `VB-011` for TD-003 in `docs/VERIFICATION-BACKLOG.md`; verify the row is no longer pending.
 
 ## Workflow follow-up
 
