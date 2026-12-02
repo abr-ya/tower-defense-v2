@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-02
+goal: Harden the test gate and add a reusable smoke checklist for stage acceptance
+skip_specs: true
