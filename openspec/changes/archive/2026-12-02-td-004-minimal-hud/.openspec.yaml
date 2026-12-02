@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-02
+goal: Add a DOM/CSS HUD for lives, money, wave, start control, and status,
+  subscribed to game state
