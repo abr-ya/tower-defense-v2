@@ -23,6 +23,7 @@ Status values: `PENDING`, `CONFIRMED`, `FAILED`, `WAIVED` (with a reason).
 
 ## Adding a check
 
+- Start from the stage template in [`SMOKE-CHECKLIST.md`](SMOKE-CHECKLIST.md); copy the executed rows here.
 - Link it to one backlog item.
 - State the exact scenario and what the tester should observe.
 - Record the browser, hardware, and result in `Notes` when confirmed or failed.
