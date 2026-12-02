@@ -68,6 +68,14 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Done when:** the route can be sampled for movement; four pads are exposed to placement logic; the road visually matches the waypoints; no rendering types leak into map data.
 - **OpenSpec change:** `td-101-single-road-map`
 
+### TD-108 — Reference slice dressing
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-101
+- **Scope:** Dress the single-lane MVP slice from `docs/map-ref-1.jpg` with static placeholder geometry: meadow terraces and cliff edges, river and waterfall, stone bridge, castle gate with stairs, pine forest, boulders, ruins, tents, fences, cart, lamps, banners, and torches. Give the MVP archer a reference-style wooden watchtower visual. Keep the road, four pads, spawn, and goal unobstructed. Use instancing or shared geometry for repeated props. Add no simulation, enemy, tower, wave, economy, or audio rules, and no second road.
+- **Done when:** at gameplay camera distance the slice reads like the reference; the road and all four pads stay visible and unblocked; the archer watchtower is recognizable; repeated props use instancing or shared geometry; no console errors or frame-rate regression; existing MVP mechanics still pass; the manual check is recorded in the verification backlog.
+- **OpenSpec change:** `td-108-reference-map-dressing`
+- **Note:** Scheduled immediately after TD-101. Later backlog items keep their existing identifiers.
+
 ### TD-102 — Enemy movement, health, and leaks
 
 - **Status:** TODO · **Priority:** P0 · **Depends on:** TD-101, TD-003

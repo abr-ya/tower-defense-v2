@@ -32,6 +32,7 @@ The battle moves from day through sunset into night. At night, torches, local li
 The first MVP is deliberately narrow:
 
 - A flat map with one clearly visible road, one spawn point, one goal, and four fixed tower pads.
+- A visual-only dressing pass based on `docs/map-ref-1.jpg`: cliffs, river and waterfall, stone bridge, castle gate, forest, camp props, and a reference-style archer watchtower.
 - One basic enemy type, spawned one or two at a time, moving along a predefined route.
 - Enemy health display. An enemy reaching the goal removes one castle life.
 - One basic archer tower. The player selects it and places it on a free pad.
@@ -40,7 +41,7 @@ The first MVP is deliberately narrow:
 - Simple shoot, hit, and enemy-death sounds.
 - A complete loop that can be repeated without reloading the page.
 
-The MVP does not include the second road, river, bridges, castle, additional enemy or tower types, twelve waves, day/night lighting, torches, complex animations, upgrades, advanced economy, full menus, or progress saving.
+The MVP does not include the second road, gameplay river crossings, castle systems, additional enemy or tower types, twelve waves, day/night lighting, dynamic torch lighting, complex animations, upgrades, advanced economy, full menus, or progress saving. Visual-only placeholders for the river, bridge, castle gate, and torches are allowed in the slice.
 
 ## MVP success criteria
 
@@ -59,13 +60,13 @@ This is the minimum game. Everything else is a sequential extension of a working
 
 ### Out of the first MVP
 
-- Two roads and the river
-- Bridges and the castle
+- Two roads and gameplay-relevant river crossings
+- A playable castle and castle systems; a visual gate placeholder is allowed
 - Enemy types other than the basic one
 - Tower types other than the basic one
 - Twelve waves
 - Day, sunset, and night
-- Torches and complex lighting
+- Dynamic torch lighting and complex lighting; emissive torch props are allowed
 - Complex animations
 - Tower upgrades and branching improvements
 - Complex economy

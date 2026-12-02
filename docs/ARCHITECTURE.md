@@ -124,6 +124,7 @@ Rules:
 ## Map and rendering
 
 - The map exposes waypoint routes and tower pads as data. Enemy movement samples the route; tower placement uses pads.
+- The first playable map slice follows the prototype fragment analyzed in [`MAP-REFERENCE.md`](MAP-REFERENCE.md): one lane from a bridge to the castle gate, four pads for the MVP, and placeholder-friendly geometry.
 - The test map may be a flat plane with a simple road. The full map adds terrain, river, bridges, castle walls, and decorations without changing route or pad contracts.
 - Repeated props such as trees and rocks should use instancing or shared geometry.
 - Cap device pixel ratio and keep shadow and light counts bounded, especially at night.
