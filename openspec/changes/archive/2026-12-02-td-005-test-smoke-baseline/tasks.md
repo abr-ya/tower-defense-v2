@@ -12,12 +12,12 @@
 
 ## 3. Clean checkout
 
-- [ ] 3.1 Create a temporary worktree at HEAD, run `npm ci` and `npm run test`, record the Node/npm versions and result, then remove the worktree; verify the suite passes without the existing `node_modules`.
+- [x] 3.1 Create a temporary worktree at HEAD, run `npm ci` and `npm run test`, record the Node/npm versions and result, then remove the worktree; verify the suite passes without the existing `node_modules`.
 
 ## 4. Verification and documentation
 
 - [x] 4.1 Run `npm run check` and `openspec validate td-005-test-smoke-baseline --strict`; verify every command succeeds.
-- [ ] 4.2 Record the clean-checkout result as `VB-013` in `docs/VERIFICATION-BACKLOG.md` and update the README status to point at TD-101.
+- [x] 4.2 Record the clean-checkout result as `VB-013` in `docs/VERIFICATION-BACKLOG.md` and update the README status to point at TD-101.
 
 ## Workflow follow-up
 
