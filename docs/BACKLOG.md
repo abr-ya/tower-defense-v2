@@ -5,13 +5,13 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-005.
+**Current focus:** TD-101.
 
 ## Milestones
 
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
-| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | In progress (4/5) |
+| 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
 | 1 | Stage 1 | Core MVP: one road, one enemy, one tower | Not started |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
@@ -55,10 +55,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-005 — Test and smoke baseline
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-001, TD-003
-- **Scope:** Configure Vitest, add first unit tests for state and economy primitives, and add the manual smoke checklist template to the verification backlog.
-- **Done when:** `npm run test` runs locally and in a clean checkout; the smoke checklist exists and is referenced by the workflow.
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-001, TD-003
+- **Scope:** Harden the existing test baseline with an aggregate `npm run check` gate, strict test discovery, a reusable smoke checklist template, and a clean-checkout verification.
+- **Done when:** `npm run check` and `npm run test` pass in a clean checkout; the smoke checklist exists and is referenced by the workflow; results are recorded in the verification backlog.
 - **OpenSpec change:** `td-005-test-smoke-baseline`
+- **Archived:** `openspec/changes/archive/2026-12-02-td-005-test-smoke-baseline/`
 
 ## Milestone 1 — Core MVP
 

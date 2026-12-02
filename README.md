@@ -4,7 +4,7 @@ Browser-based 3D tower defence game built with TypeScript and Three.js. The play
 
 ## Project status
 
-Stage 0 is in progress: the scaffold, base 3D viewport, game loop, and minimal HUD are in place. TD-005 (test and smoke baseline) is the next item.
+Stage 0 is complete: the scaffold, base 3D viewport, game loop, minimal HUD, and test gate are in place. TD-101 (single-road map and tower pads) is the next item.
 
 ## Development approach
 
@@ -63,13 +63,10 @@ npm install
 Run the game locally with `npm run dev`. Before submitting a change, run:
 
 ```bash
-npm run lint
-npm run typecheck
-npm run test
-npm run build
+npm run check
 ```
 
-TD-001 establishes these scripts; they are the project's quality gate. Use `npm run preview` to serve the production build after `npm run build`.
+This runs lint, typecheck, tests, and the production build in order; the individual scripts remain available for shorter loops. Use `npm run preview` to serve the production build after `npm run build`. For stage-level manual checks, use [`docs/SMOKE-CHECKLIST.md`](docs/SMOKE-CHECKLIST.md).
 
 ## Documentation
 
@@ -77,5 +74,6 @@ TD-001 establishes these scripts; they are the project's quality gate. Use `npm 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — stack, module boundaries, data contracts, and testing strategy
 - [`docs/BACKLOG.md`](docs/BACKLOG.md) — ordered, concrete delivery items
 - [`docs/VERIFICATION-BACKLOG.md`](docs/VERIFICATION-BACKLOG.md) — deferred manual checks
+- [`docs/SMOKE-CHECKLIST.md`](docs/SMOKE-CHECKLIST.md) — reusable stage acceptance checklist
 
 Repository workflow and agent rules are in [`AGENTS.md`](AGENTS.md).
