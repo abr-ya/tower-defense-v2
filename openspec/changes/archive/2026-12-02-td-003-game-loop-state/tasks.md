@@ -7,8 +7,8 @@
 
 ## 2. Game loop
 
-- [ ] 2.1 Add `src/game/loop.ts` with `createGameLoop({ update, render, requestFrame?, cancelFrame?, now? })`, a documented `MAX_DELTA_SECONDS` clamp, a zero first delta, and `start`, `stop`, `dispose`; verify `npm run typecheck` passes and the module imports nothing from `three` or `src/render`.
-- [ ] 2.2 Add `src/game/loop.test.ts` covering update-before-render order, clamping a long frame, equal accumulated delta at two frame rates, idempotent start, stop halting callbacks, and dispose cancelling the pending frame; verify `npm run test` passes.
+- [x] 2.1 Add `src/game/loop.ts` with `createGameLoop({ update, render, requestFrame?, cancelFrame?, now? })`, a documented `MAX_DELTA_SECONDS` clamp, a zero first delta, and `start`, `stop`, `dispose`; verify `npm run typecheck` passes and the module imports nothing from `three` or `src/render`.
+- [x] 2.2 Add `src/game/loop.test.ts` covering update-before-render order, clamping a long frame, equal accumulated delta at two frame rates, idempotent start, stop halting callbacks, and dispose cancelling the pending frame; verify `npm run test` passes.
 
 ## 3. Integration
 
