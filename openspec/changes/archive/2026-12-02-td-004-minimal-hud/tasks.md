@@ -7,8 +7,8 @@
 
 ## 2. HUD view model
 
-- [ ] 2.1 Add `src/ui/hudView.ts` that maps a game state to lives, money, wave text, and `startDisabled`; verify `npm run typecheck` passes.
-- [ ] 2.2 Add `src/ui/hudView.test.ts` covering initial text, changed values, enabled start while idle, and disabled start during a wave; verify `npm run test` passes.
+- [x] 2.1 Add `src/ui/hudView.ts` that maps a game state to lives, money, wave text, and `startDisabled`; verify `npm run typecheck` passes.
+- [x] 2.2 Add `src/ui/hudView.test.ts` covering initial text, changed values, enabled start while idle, and disabled start during a wave; verify `npm run test` passes.
 
 ## 3. HUD adapter and styles
 
