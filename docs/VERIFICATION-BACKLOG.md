@@ -19,6 +19,7 @@ Status values: `PENDING`, `CONFIRMED`, `FAILED`, `WAIVED` (with a reason).
 | VB-009 | TD-505 | The night scene stays at the target frame rate on the baseline machine with torches and combat effects active. | PENDING | |
 | VB-010 | TD-605 | Complete a final twelve-wave run in the target browsers; check balance, readability, pause/restart, and console errors. | PENDING | |
 | VB-011 | TD-003 | The loop advances continuously in the dev server and a module reload restarts it cleanly with a single canvas and no console errors. | CONFIRMED | Headless Chromium 158 with SwiftShader: 60 frames in 1.5 s; 111 frames after a source edit/reload; one canvas; no console errors. The edit triggered a full page reload because `main.ts` is not a self-accepting HMR boundary; loop dispose is covered by unit tests. |
+| VB-012 | TD-004 | The HUD shows lives, money, wave, and status; Start wave disables during a wave; the layout holds at desktop and narrow sizes; the canvas still receives pointer input. | CONFIRMED | Headless Chromium 158 with SwiftShader. Initial 20 / 100 / 0; after activation wave 1 and a disabled button with status "Wave 1 started."; button 44 px tall and inside the viewport at 1440×900, 900×600, and 390×844; no horizontal overflow; `elementFromPoint` returns the canvas at all sizes; one HUD and one canvas after reload; no console errors. |
 
 ## Adding a check
 
