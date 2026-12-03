@@ -5,14 +5,16 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-108.
+**Current focus:** TD-110.
+
+**Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
 ## Milestones
 
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (1/8) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (1/10) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -71,13 +73,21 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **OpenSpec change:** `td-101-single-road-map`
 - **Archived:** `openspec/changes/archive/2026-12-03-td-101-single-road-map/`
 
+### TD-110 — Visual foundation: keys, palette, footprints, and a visual lab
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-101
+- **Scope:** Introduce the visual layer foundation before any content dressing. Add a typed `visualKey` set and a render-side registry that resolves keys to procedural visuals and falls back to a clearly visible placeholder for unknown keys; a shared palette and a fixed material set; written gameplay footprints (scale, pivot, forward axis) per content category; a separate decoration layer in map data so props stay out of the gameplay map definition; and a dev-only visual lab page that renders every registered key on a grid so silhouettes and scales can be reviewed in isolation. Rendering stays an adapter: no simulation, content, or map module imports Three.js.
+- **Done when:** every registered key creates and disposes a visual without errors; an unknown key renders a visible fallback instead of throwing; all visuals use the shared palette and material set; each content category has a written footprint and pivot convention; decoration anchors live in a decoration layer rather than in `MapDefinition`; the lab page lists every registered key; unit tests cover registry lookup, fallback, and disposal.
+- **OpenSpec change:** `td-110-visual-foundation`
+- **Note:** Prerequisite for TD-108 and for every later tower, enemy, and prop item. The authoring rules, kit, palette, footprints, and the prototype workflow are described in [`plan-visual-content.md`](plan-visual-content.md); this item implements the foundation that plan describes. Later backlog items keep their existing identifiers.
+
 ### TD-108 — Reference slice dressing
 
-- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-101
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-101, TD-110
 - **Scope:** Dress the single-lane MVP slice from `docs/map-ref-1.jpg` with static placeholder geometry: meadow terraces and cliff edges, river and waterfall, stone bridge, castle gate with stairs, pine forest, boulders, ruins, tents, fences, cart, lamps, banners, and torches. Give the MVP archer a reference-style wooden watchtower visual. Keep the road, four pads, spawn, and goal unobstructed. Use instancing or shared geometry for repeated props. Add no simulation, enemy, tower, wave, economy, or audio rules, and no second road.
 - **Done when:** at gameplay camera distance the slice reads like the reference; the road and all four pads stay visible and unblocked; the archer watchtower is recognizable; repeated props use instancing or shared geometry; no console errors or frame-rate regression; existing MVP mechanics still pass; the manual check is recorded in the verification backlog.
 - **OpenSpec change:** `td-108-reference-map-dressing`
-- **Note:** Scheduled immediately after TD-101. Later backlog items keep their existing identifiers.
+- **Note:** Scheduled after TD-110, which provides the visual registry, palette, footprints, and lab this item builds on. Authoring rules are in [`plan-visual-content.md`](plan-visual-content.md).
 
 ### TD-102 — Enemy movement, health, and leaks
 
@@ -239,6 +249,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Scope:** Add the river, two bridges aligned with the routes, castle walls, and gates at the convergence point. Keep route and pad contracts unchanged.
 - **Done when:** each route crosses its bridge; the castle sits at the goal; no terrain clips through roads, bridges, or enemies; performance remains acceptable.
 - **OpenSpec change:** `td-402-river-bridges-castle`
+- **Visual plan:** terrain keys, footprints, and authoring rules in [`plan-visual-content.md`](plan-visual-content.md)
 
 ### TD-403 — Final tower pad layout
 
@@ -253,6 +264,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Scope:** Add trees, rocks, riverbanks, walls, gates, and other environment props. Use instancing or shared geometry for repeated objects. Keep the roads and enemies readable.
 - **Done when:** the scene reads as a dark forest with a river and castle; repeated props do not tank performance; decorations do not hide enemies or tower pads.
 - **OpenSpec change:** `td-404-environment-decoration`
+- **Visual plan:** prop keys, instancing rules, and the placeholder → final ladder in [`plan-visual-content.md`](plan-visual-content.md)
 
 ### TD-405 — Full-map gameplay verification
 
@@ -342,6 +354,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Scope:** Improve models, materials, and environment composition. Add LOD or instancing where needed and keep visual consistency across towers, enemies, and terrain.
 - **Done when:** the visual quality target is met; no performance regression is introduced; all content remains readable during night waves.
 - **OpenSpec change:** `td-606-final-art-polish`
+- **Visual plan:** upgrade paths and the definition of done for a visual swap in [`plan-visual-content.md`](plan-visual-content.md)
 
 ### TD-607 — Sound quality pass with samples
 

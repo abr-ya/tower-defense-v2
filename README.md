@@ -75,5 +75,6 @@ This runs lint, typecheck, tests, and the production build in order; the individ
 - [`docs/BACKLOG.md`](docs/BACKLOG.md) — ordered, concrete delivery items
 - [`docs/VERIFICATION-BACKLOG.md`](docs/VERIFICATION-BACKLOG.md) — deferred manual checks
 - [`docs/SMOKE-CHECKLIST.md`](docs/SMOKE-CHECKLIST.md) — reusable stage acceptance checklist
+- [`docs/plan-visual-content.md`](docs/plan-visual-content.md) — visual content plan: visual keys, palette, footprints, prototype workflow, and upgrade paths
 
 Repository workflow and agent rules are in [`AGENTS.md`](AGENTS.md).
