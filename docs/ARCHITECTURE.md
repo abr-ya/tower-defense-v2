@@ -111,6 +111,11 @@ Rules:
 - Adding an enemy, tower, or wave should normally require configuration plus a visual key, not a new switch in core combat code.
 - Content validation tests should reject duplicate IDs, missing visual keys, and impossible wave schedules.
 
+## Visual layer
+
+- The visual layer follows [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md): the generic registry layer resolves a `visualKey` to a visual, and a per-category interface (`TowerVisual`, `EnemyVisual`) is added only when a feature needs it.
+- Concrete content — keys, palette, footprints, budgets, and the order of work — is planned in [`plan-visual-content.md`](plan-visual-content.md).
+
 ## Combat and status rules
 
 - Targeting selects a valid enemy in range, normally the one furthest along its route.

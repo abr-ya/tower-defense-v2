@@ -1,6 +1,6 @@
 # Visual Content Plan
 
-**Status:** planning document. The backlog defines the order and scope of work; this document defines how visual content is authored. TD-110 implements the foundation described below — the key registry, the palette, the footprints, the decoration layer, and the visual lab.
+**Status:** planning document. The backlog defines the order and scope of work; this document defines how visual content is authored for this project. The rules and contracts behind the visual layer live in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md); this document holds the content — keys, palette, footprints, budgets, and the order of work. TD-110 implements the foundation described below — the key registry, the palette, the footprints, the decoration layer, and the visual lab.
 **Date:** 2026-12-03
 **Scope:** map props, enemies, towers, projectiles, and visual effects.
 
@@ -18,6 +18,7 @@ The backlog remains the source of truth for *when* work happens. This document e
 4. **Visuals are adapters.** Meshes, materials, animations, and effects observe simulation state and events; they never decide gameplay outcomes.
 5. **Placeholders are expected.** A placeholder is acceptable while the mechanic is being proven; readability is not.
 6. **No external asset pipeline for the MVP.** Blender and GLB assets are a post-MVP option, not a prerequisite.
+7. **Procedural visuals are permanent.** They stay as placeholders, fallbacks, and test implementations even after GLB assets arrive.
 
 ## Current baseline
 
@@ -45,6 +46,17 @@ The **Authoring workflow** section below turns these rules into a step-by-step r
 - Map props carry a `kind` or `visualKey` plus position, rotation, scale, and an optional seed.
 - Simulation code reads stats and gameplay fields only; it never reads a mesh, material, or asset path.
 - Renderer code resolves keys to visuals. A missing key falls back to a clearly visible placeholder rather than failing silently.
+- The generic registry layer covers every key. A per-category interface (`TowerVisual`, `EnemyVisual`) is added only when a feature needs it, and lands with that feature rather than ahead of it.
+- A visual may also expose named attachment points. Which key needs which point is fixed here:
+
+| Key | Required attachment points |
+| --- | --- |
+| `tower.archer`, `tower.catapult`, `tower.ice_mage`, `tower.ballista` | `muzzle`, `aim_target`, `ground` |
+| `enemy.orc`, `enemy.goblin`, `enemy.armored_orc` | `ground`, `health_bar`, `aim_target` |
+| `enemy.wyvern`, `enemy.ogre_chieftain` | `ground`, `health_bar` |
+| `prop.*` | none |
+
+The point names and the rules for external assets are in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §7.
 
 ### Gameplay footprint
 
@@ -55,7 +67,7 @@ Each visual has a footprint that must match its gameplay contract:
 - pad radius, but not placement validity;
 - prop footprint, but not walkable area or tower pads.
 
-The footprint is a visual convention backed by data or shared constants. Changing a model must not change range, speed, health, cost, damage, or placement rules. The concrete numbers live in the footprints and scale table below.
+The footprint is a visual convention backed by data or shared constants. Changing a model must not change range, speed, health, cost, damage, or placement rules. The normative rule lives in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §8; the concrete numbers live in the footprints and scale table below.
 
 ## Authoring workflow
 
@@ -157,21 +169,11 @@ map data (routes, pads, spawn, goal)
 decoration layer (prop anchors, visualKey)
 ```
 
-Proposed interfaces for the render layer. TD-110 implements this contract in `src/render/visuals/`:
+Proposed interfaces for the render layer. TD-110 implements this contract in `src/render/visuals/`. The interface shapes, the factory rules, and the split between the generic registry layer and the per-category layers are defined once in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §3–§5, so this plan does not restate them.
+
+The registry layer resolves a key to a visual; the category layers (`TowerVisual`, `EnemyVisual`, `EnvironmentVisual`) arrive with their first consumer — TD-102 for the enemy, TD-103 and TD-104 for the tower. A prop anchor is pure data and stays in the map's decoration layer:
 
 ```ts
-type VisualKey = string;
-
-interface VisualInstance {
-  object: THREE.Object3D;
-  update?(state: VisualState, deltaSeconds: number): void;
-  dispose(): void;
-}
-
-interface VisualFactory {
-  create(key: VisualKey, options?: VisualOptions): VisualInstance;
-}
-
 interface PropAnchor {
   key: VisualKey;
   position: { x: number; z: number };
@@ -181,23 +183,11 @@ interface PropAnchor {
 }
 ```
 
-Rules:
-
-- The simulation, content definitions, and map data contain no Three.js types.
-- The registry lives in `src/render/` and is the only place that maps keys to models.
-- Views receive state snapshots or events; they do not mutate simulation state.
-- Disposal is part of the contract: every view releases geometry, materials, textures, and listeners.
-- A visual swap changes the factory behind a key, not the simulation call site.
-
 ## How post-MVP upgrades avoid breaking mechanics
 
-1. **Stable keys.** `enemy.orc`, `tower.archer`, `prop.tent` remain the contract. The implementation behind a key can change from a cone to a GLB model.
-2. **One adapter boundary.** Simulation and content never import render modules. Visual changes cannot reach combat or economy code.
-3. **Footprint conventions.** Model scale, pivot, and orientation are fixed per content category. A new model that does not match the footprint is rejected in review or content validation.
-4. **Fallback visuals.** Missing or broken assets render a placeholder, so gameplay remains testable.
-5. **Simulation tests are visual-agnostic.** Path progress, targeting, damage, rewards, leaks, and waves are tested without a renderer. A visual swap must not require changing those tests.
-6. **Visual smoke checks.** Each visual change is checked in the browser for silhouette, readability, scale, animation timing, and frame rate.
-7. **Version keys only when the gameplay silhouette changes.** If a new model needs a different footprint, treat it as a content change, not a silent asset swap.
+The upgrade rules are defined once in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §9 and apply to every class in the ladder below: stable keys, one adapter boundary, fixed footprints, visible fallbacks, renderer-free simulation tests, a visual smoke check per change, and a versioned key whenever a silhouette changes.
+
+A visual swap changes the factory behind a key, never the simulation call site.
 
 ### Placeholder to final ladder
 
@@ -228,6 +218,7 @@ The placeholder is a finished asset for the MVP: it is reviewed against the chec
 | Visual effects | Projectile trails, impacts, ice, fire, smoke, pooled effects | Effects subscribe to combat events | TD-602, TD-504 |
 | Environment art | Forest, cliffs, river, bridge, castle, props | Map anchors and decoration data stay separate from routes/pads | TD-404, TD-606 |
 | Lighting and atmosphere | Day/sunset/night, torches, local lights | Lighting adapter reads phase; no combat rules | TD-501–TD-505 |
+| Visual variants and player choice | A second appearance per type, a preview and selection screen, a saved preference | All variants share one visual interface; a selection changes appearance only | TD-608 and a new backlog item for the selection screen |
 | Audio polish | Distinct cues, ambience, music | Audio is event-driven and cannot influence simulation | TD-601 |
 | UI polish | HUD, overlays, tower panel, settings | UI reads state and dispatches actions | TD-604 |
 
@@ -257,8 +248,9 @@ Do not start the pipeline until the MVP loop is accepted and the required silhou
 | TD-404 | Environment decoration and instancing |
 | TD-603 | Animation pass |
 | TD-606 | Final art and environment polish |
+| TD-608 | GLB asset pipeline and the swapability proof for one tower |
 
-There is no backlog item for an external asset pipeline yet. Adding one requires a separate proposal and approval.
+TD-608 is the first item that may introduce an external asset pipeline. Adding the dependency itself still requires a separate proposal and approval.
 
 ## Risks and trade-offs
 
@@ -271,27 +263,31 @@ There is no backlog item for an external asset pipeline yet. Adding one requires
 
 ## Definition of done for a visual upgrade
 
-- The same `visualKey` is used, or a documented content change explains the new footprint.
-- Simulation code and tests are unchanged.
-- The model matches the gameplay footprint and remains readable at the default camera.
-- Geometry, materials, textures, and listeners are disposed correctly.
-- The visual smoke check and performance budget pass.
-- No new dependency or asset pipeline is introduced without an approved backlog item.
+See [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §12. In short: the same key, unchanged simulation and tests, a matching footprint, correct disposal, a passed smoke check and budget, and no new dependency without an approved backlog item.
 
 ## Open decisions
 
 1. When to start the Blender/GLB pipeline (after TD-107 is the recommended earliest point).
-2. Whether procedural visuals remain a permanent fallback or a temporary stage.
-3. Asset source, licensing, and versioning policy.
+2. Asset source, licensing, and versioning policy.
 
 Decisions closed by TD-110 and recorded in its design document:
 
 - Target polygon and texture budgets per enemy, tower, and prop — see the budgets table above.
 - Whether map decoration anchors belong in `MapDefinition` or a separate decoration layer — a separate decoration layer, so the gameplay map definition stays about routes, pads, spawn, and goal.
 
+Decisions closed by the visual architecture:
+
+- Procedural visuals remain a permanent fallback, not a temporary stage — see principle 7 and [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §13.
+
 ## Non-goals
 
-- A runtime level editor or asset browser.
 - Gameplay rules implemented in the renderer.
 - A general-purpose engine or ECS.
 - External art assets before the MVP loop is accepted.
+- Architectural over-engineering — see [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §13.
+
+## Related documents
+
+- [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) — the rules and contracts of the visual layer: separation, interfaces, factories, variants, asset conventions, stages, and readiness criteria.
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — module boundaries and data contracts for the whole project.
+- [`BACKLOG.md`](BACKLOG.md) — the delivery order this plan serves.

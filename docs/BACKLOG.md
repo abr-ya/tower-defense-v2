@@ -7,7 +7,9 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 **Current focus:** TD-110.
 
-**Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
+**Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
+
+**Visual architecture:** [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) holds the rules and contracts of the visual layer — entity and visual separation, interfaces, factories, variants, asset conventions, implementation stages, and readiness criteria.
 
 ## Milestones
 
@@ -348,9 +350,17 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Done when:** a complete twelve-wave run is playable; no blocking defects remain; quality gates pass; the final verification record is confirmed.
 - **OpenSpec change:** `td-605-balance-final-qa`
 
+### TD-608 — GLB asset pipeline and swapability proof
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-108, TD-104
+- **Scope:** Introduce the first external asset pipeline. Model the archer watchtower in Blender, export it as GLB, add a loader and a factory that resolves the archer key to the loaded model, and keep the procedural implementation as the fallback. Prove the swap end to end: the tower shoots from the same muzzle point, turns toward the same target, spawns projectiles in the same place, and keeps the same scale and footprint. Add no gameplay rules, change no stats, and change no content definition.
+- **Done when:** the GLB archer renders in place of the procedural one through the same visual interface; the muzzle position, aim direction, projectile spawn point, and scale match the procedural version; a failed or missing model falls back to the procedural visual without breaking the game; gameplay rules and their tests are unchanged; the model source, export settings, and license are recorded; the dependency is approved before it is added.
+- **OpenSpec change:** `td-608-glb-asset-pipeline`
+- **Note:** This is the swapability proof from [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §10, stage B. It is the first item allowed to add an asset-pipeline dependency, and only after a separate approval.
+
 ### TD-606 — Final art and environment polish
 
-- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-404, TD-603
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-404, TD-603, TD-608
 - **Scope:** Improve models, materials, and environment composition. Add LOD or instancing where needed and keep visual consistency across towers, enemies, and terrain.
 - **Done when:** the visual quality target is met; no performance regression is introduced; all content remains readable during night waves.
 - **OpenSpec change:** `td-606-final-art-polish`
