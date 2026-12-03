@@ -4,7 +4,7 @@ Browser-based 3D tower defence game built with TypeScript and Three.js. The play
 
 ## Project status
 
-Stage 0 is complete: the scaffold, base 3D viewport, game loop, minimal HUD, and test gate are in place. TD-101 (single-road map and tower pads) is the next item.
+Stage 1 is in progress: the prototype single-road map with four tower pads is in place. TD-108 (reference slice dressing) is the next item.
 
 ## Development approach
 
@@ -35,10 +35,10 @@ Gameplay simulation remains independent from Three.js, the DOM, browser APIs, pe
 - Enemy waypoint movement, health display, and castle-life loss when an enemy reaches the goal
 - Automatic target selection, projectiles, damage, death, and a kill reward
 - A start-wave button, minimal victory/defeat, castle lives, money, and wave HUD
-- Simple shoot, hit, and enemy-death sounds
+- Simple shoot, hit, and enemy-death sounds, plus one looping background track
 - A repeatable game loop without a page reload
 
-Out of the first MVP: the second road, river and bridges, the castle, additional enemy and tower types, twelve waves, day/sunset/night lighting, torches, complex animations, tower upgrades, advanced economy, full menus, and progress saving.
+Out of the first MVP: the second road, river and bridges, the castle, additional enemy and tower types, twelve waves, day/sunset/night lighting, torches, per-phase music and ambience, complex animations, tower upgrades, advanced economy, full menus, and progress saving.
 
 ## Roadmap
 

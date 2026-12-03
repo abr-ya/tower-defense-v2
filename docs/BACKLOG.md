@@ -5,14 +5,14 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-101.
+**Current focus:** TD-108.
 
 ## Milestones
 
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | Not started |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (1/8) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -65,10 +65,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-101 — Single-road map and tower pads
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-002, TD-003
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-002, TD-003
 - **Scope:** Define a map with one polyline route, one spawn point, one goal, and four fixed tower pads. Render ground and road from map data. Keep the map definition free of Three.js types.
 - **Done when:** the route can be sampled for movement; four pads are exposed to placement logic; the road visually matches the waypoints; no rendering types leak into map data.
 - **OpenSpec change:** `td-101-single-road-map`
+- **Archived:** `openspec/changes/archive/2026-12-03-td-101-single-road-map/`
 
 ### TD-108 — Reference slice dressing
 
@@ -113,9 +114,17 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Done when:** cues play on the matching gameplay events; no autoplay errors occur before user interaction; mute works; audio does not affect simulation.
 - **OpenSpec change:** `td-106-mvp-sound`
 
+### TD-109 — MVP background music and placeholder sound set
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-106
+- **Scope:** Add a typed sound-cue registry and route every cue through it by id, so gameplay code never names a file or a generator. Generate the simple combat cues procedurally (shoot, hit, death, leak, build, build error, wave start, victory, defeat, UI) and add one looping background track from a CC0 source. Record the full cue list, triggers, sources, licenses, and mix levels in `docs/AUDIO.md`, and keep the registry and that document in sync with a test. Audio stays an adapter: it observes simulation events and never influences them.
+- **Done when:** the background track loops under gameplay and starts only after a user gesture; every documented cue plays on its event; mute and volume apply to music and cues alike; the cue list in `docs/AUDIO.md` matches the registry; no autoplay errors appear; the simulation is unaffected.
+- **OpenSpec change:** `td-109-mvp-background-music`
+- **Note:** Audio sources must be CC0 or ship with recorded attribution. Keeping the registry as the only place where a source is chosen is what makes the later quality pass (TD-607) a data change.
+
 ### TD-107 — MVP acceptance pass
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-105, TD-106
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-105, TD-106, TD-109
 - **Scope:** Play through the MVP, tune placeholder values, fix defects, and confirm all six success criteria from `PROJECT.md`.
 - **Done when:** all six MVP criteria are confirmed; quality gates pass; known issues are documented; the verification backlog is updated.
 - **OpenSpec change:** `td-107-mvp-acceptance`
@@ -297,6 +306,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Scope:** Add distinct sounds for each tower, enemy type, hit type, defeat, forest, river, and night ambience, and music transitions between day phases.
 - **Done when:** key events have distinct, audible sounds; ambience matches the current environment and phase; there is no clipping; music transitions follow the time-of-day phase.
 - **OpenSpec change:** `td-601-full-audio`
+- **Note:** This item adds audio content. Replacing generated cues with curated samples and balancing the final mix happens in TD-607.
 
 ### TD-602 — Combat visual effects
 
@@ -332,6 +342,13 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Scope:** Improve models, materials, and environment composition. Add LOD or instancing where needed and keep visual consistency across towers, enemies, and terrain.
 - **Done when:** the visual quality target is met; no performance regression is introduced; all content remains readable during night waves.
 - **OpenSpec change:** `td-606-final-art-polish`
+
+### TD-607 — Sound quality pass with samples
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-601, TD-109
+- **Scope:** Replace the generated cues from TD-109 with curated samples, add distinct ambience loops for forest, river, and night, and give every time-of-day phase its own track with crossfades. Record each file, its license, and its attribution in `docs/AUDIO.md`, and keep the cue registry as the only place where a source is chosen.
+- **Done when:** every cue has a distinct, audible sample; ambience matches the current environment and phase; music transitions follow the time-of-day phase; the mix stays balanced with no clipping; attribution for every non-CC0 file is published in the credits.
+- **OpenSpec change:** `td-607-sound-quality-pass`
 
 ## Post-v1 candidates (not scheduled)
 

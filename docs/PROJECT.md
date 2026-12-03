@@ -38,10 +38,10 @@ The first MVP is deliberately narrow:
 - One basic archer tower. The player selects it and places it on a free pad.
 - Automatic target acquisition within range, shooting, projectile travel, damage, death, and removal.
 - A simple start-wave button, minimal victory/defeat, castle lives, money, and a kill reward.
-- Simple shoot, hit, and enemy-death sounds.
+- Simple shoot, hit, and enemy-death sounds, plus one looping background track.
 - A complete loop that can be repeated without reloading the page.
 
-The MVP does not include the second road, gameplay river crossings, castle systems, additional enemy or tower types, twelve waves, day/night lighting, dynamic torch lighting, complex animations, upgrades, advanced economy, full menus, or progress saving. Visual-only placeholders for the river, bridge, castle gate, and torches are allowed in the slice.
+The MVP does not include the second road, gameplay river crossings, castle systems, additional enemy or tower types, twelve waves, day/night lighting, dynamic torch lighting, per-phase music and ambience, complex animations, upgrades, advanced economy, full menus, or progress saving. Visual-only placeholders for the river, bridge, castle gate, and torches are allowed in the slice.
 
 ## MVP success criteria
 
@@ -87,7 +87,7 @@ These are intentionally unscheduled and require a new backlog item before implem
 | Stage | Goal | Status |
 | --- | --- | --- |
 | 0 | Project scaffold, base scene, loop, HUD | Complete (5/5) |
-| 1 | Core MVP: one road, one enemy, one tower | Not started |
+| 1 | Core MVP: one road, one enemy, one tower | In progress (1/8) |
 | 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Four tower types and first balance pass | Not started |
 | 4 | Full two-road map with river, bridges, castle | Not started |
