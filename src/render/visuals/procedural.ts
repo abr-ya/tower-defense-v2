@@ -5,9 +5,8 @@ import {
   Group,
   IcosahedronGeometry,
   Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
 } from "three";
+import { MATERIALS, PALETTE } from "./kit";
 import { createVisualRegistry } from "./registry";
 import type { VisualInstance, VisualRegistry } from "./types";
 
@@ -28,22 +27,15 @@ export function createTreeVisual(): VisualInstance {
   const group = new Group();
   group.name = "prop-tree";
 
-  const trunkGeometry = new CylinderGeometry(0.12, 0.18, 1, 6);
-  const trunkMaterial = new MeshStandardMaterial({
-    color: 0x7a4a2c,
-    roughness: 1,
-  });
+  const trunkGeometry = new CylinderGeometry(0.18, 0.28, 3, 6);
+  const trunkMaterial = MATERIALS.matte(PALETTE.wood);
   const trunk = new Mesh(trunkGeometry, trunkMaterial);
-  trunk.position.y = 0.5;
+  trunk.position.y = 1.5;
 
-  const canopyGeometry = new ConeGeometry(0.85, 2.2, 7);
-  const canopyMaterial = new MeshStandardMaterial({
-    color: 0x356338,
-    roughness: 1,
-    flatShading: true,
-  });
+  const canopyGeometry = new ConeGeometry(1.6, 3.5, 7);
+  const canopyMaterial = MATERIALS.flat(PALETTE.foliage);
   const canopy = new Mesh(canopyGeometry, canopyMaterial);
-  canopy.position.y = 2;
+  canopy.position.y = 4.5;
 
   group.add(trunk, canopy);
 
@@ -62,15 +54,11 @@ export function createRockVisual(): VisualInstance {
   const group = new Group();
   group.name = "prop-rock";
 
-  const geometry = new IcosahedronGeometry(0.7, 0);
-  const material = new MeshStandardMaterial({
-    color: 0x8a7a66,
-    roughness: 1,
-    flatShading: true,
-  });
+  const geometry = new IcosahedronGeometry(1, 0);
+  const material = MATERIALS.flat(PALETTE.stone);
   const rock = new Mesh(geometry, material);
-  rock.scale.set(1, 0.7, 1);
-  rock.position.y = 0.35;
+  rock.scale.set(1, 0.75, 1);
+  rock.position.y = 0.75;
   group.add(rock);
 
   return {
@@ -88,7 +76,7 @@ export function createFallbackVisual(): VisualInstance {
   group.userData.visualFallback = true;
 
   const geometry = new BoxGeometry(1, 1.6, 1);
-  const material = new MeshBasicMaterial({ color: 0xff2bd6 });
+  const material = MATERIALS.unlit(PALETTE.warning);
   const marker = new Mesh(geometry, material);
   marker.name = "visual-fallback";
   marker.position.y = 0.8;

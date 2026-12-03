@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Tower Defence — Visual Lab</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #0b1020;
+        color: #e8eef7;
+      }
+
+      #lab {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      #lab-info {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        width: min(560px, calc(100vw - 32px));
+        max-height: calc(100vh - 32px);
+        overflow: auto;
+        padding: 16px;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        background: rgba(8, 15, 28, 0.92);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 18px;
+      }
+
+      p {
+        margin: 0 0 12px;
+        color: #94a3b8;
+        font-size: 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      th,
+      td {
+        padding: 4px 6px;
+        border-bottom: 1px solid #1e293b;
+        text-align: left;
+        vertical-align: top;
+      }
+
+      th {
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="lab" aria-label="Visual lab canvas"></canvas>
+    <aside id="lab-info"></aside>
+    <script type="module" src="/src/render/lab.ts"></script>
+  </body>
+</html>
