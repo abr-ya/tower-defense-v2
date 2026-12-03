@@ -35,10 +35,10 @@ Gameplay simulation remains independent from Three.js, the DOM, browser APIs, pe
 - Enemy waypoint movement, health display, and castle-life loss when an enemy reaches the goal
 - Automatic target selection, projectiles, damage, death, and a kill reward
 - A start-wave button, minimal victory/defeat, castle lives, money, and wave HUD
-- Simple shoot, hit, and enemy-death sounds
+- Simple shoot, hit, and enemy-death sounds, plus one looping background track
 - A repeatable game loop without a page reload
 
-Out of the first MVP: the second road, river and bridges, the castle, additional enemy and tower types, twelve waves, day/sunset/night lighting, torches, complex animations, tower upgrades, advanced economy, full menus, and progress saving.
+Out of the first MVP: the second road, river and bridges, the castle, additional enemy and tower types, twelve waves, day/sunset/night lighting, torches, per-phase music and ambience, complex animations, tower upgrades, advanced economy, full menus, and progress saving.
 
 ## Roadmap
 
