@@ -174,7 +174,7 @@ The concrete numbers per category are in the visual content plan.
 
 | Stage | What happens | Backlog |
 | --- | --- | --- |
-| A — Core MVP | Procedural map, one tower, one enemy, movement and attack; entity and visual separated as far as these objects need | TD-101, TD-102, TD-103, TD-104, TD-110 |
+| A — Core MVP | Procedural map, one tower, one enemy, movement and attack; entity and visual separated as far as these objects need | TD-101, TD-102, TD-103, TD-104, TD-110, TD-111, TD-112 |
 | B — Swapability proof | One tower modeled in Blender, exported to GLB, plugged in through the same interface; shot, rotation, projectile origin, and scale verified unchanged | TD-608 |
 | C — Asset expansion | Models for the remaining towers, enemies, and environment; procedural versions kept as placeholders, fallbacks, and test variants | TD-404, TD-606 |
 | D — Variants | Several external variants for one type, a preview and selection UI, and persistence of the choice | post-MVP |

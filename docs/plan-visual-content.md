@@ -1,6 +1,6 @@
 # Visual Content Plan
 
-**Status:** planning document. The backlog defines the order and scope of work; this document defines how visual content is authored for this project. The rules and contracts behind the visual layer live in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md); this document holds the content — keys, palette, footprints, budgets, and the order of work. TD-110 implements the foundation described below — the key registry, the palette, the footprints, the decoration layer, and the visual lab.
+**Status:** planning document. The backlog defines the order and scope of work; this document defines how visual content is authored for this project. The rules and contracts behind the visual layer live in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md); this document holds the content — keys, palette, footprints, budgets, and the order of work. TD-110–TD-112 implement the foundation described below — the key registry, the palette, the footprints, the decoration layer, and the visual lab.
 **Date:** 2026-12-03
 **Scope:** map props, enemies, towers, projectiles, and visual effects.
 
@@ -26,7 +26,7 @@ The backlog remains the source of truth for *when* work happens. This document e
 - The HUD is DOM/CSS and reads the game-state store.
 - There is no visual registry, no asset loader, and no Blender pipeline yet.
 - `visualKey` is part of the planned enemy and tower data contracts, but it is not implemented as a renderer lookup.
-- Map data currently contains bounds, routes, spawn, goal, pads, and road width. Decoration anchors do not exist yet; TD-110 is the planned place to add them together with the registry, the palette, and the visual lab.
+- Map data currently contains bounds, routes, spawn, goal, pads, and road width. Decoration anchors do not exist yet; TD-112 adds them as a separate layer, while TD-110 and TD-111 provide the registry, palette, footprints, and visual lab.
 
 ## MVP content approach
 
@@ -169,7 +169,7 @@ map data (routes, pads, spawn, goal)
 decoration layer (prop anchors, visualKey)
 ```
 
-Proposed interfaces for the render layer. TD-110 implements this contract in `src/render/visuals/`. The interface shapes, the factory rules, and the split between the generic registry layer and the per-category layers are defined once in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §3–§5, so this plan does not restate them.
+Proposed interfaces for the render layer. TD-110–TD-111 implement this contract in `src/render/visuals/`. The interface shapes, the factory rules, and the split between the generic registry layer and the per-category layers are defined once in [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §3–§5, so this plan does not restate them.
 
 The registry layer resolves a key to a visual; the category layers (`TowerVisual`, `EnemyVisual`, `EnvironmentVisual`) arrive with their first consumer — TD-102 for the enemy, TD-103 and TD-104 for the tower. A prop anchor is pure data and stays in the map's decoration layer:
 
@@ -212,7 +212,7 @@ The placeholder is a finished asset for the MVP: it is reviewed against the chec
 
 | Path | What changes | Why it is safe | Prerequisite |
 | --- | --- | --- | --- |
-| Procedural polish | Better primitives, materials, color variation, instancing, shadows | Same keys and footprints | TD-108, TD-404 |
+| Procedural polish | Better primitives, materials, color variation, instancing, shadows | Same keys and footprints | TD-108–TD-115, TD-404 |
 | External models | Blender → GLB → loader; scale, pivot, and orientation conventions | Registry swaps the factory behind a key | New asset-pipeline backlog item |
 | Animation | Walk, attack, death, recoil, gate feedback via animation mixers | Views read gameplay events; simulation unchanged | TD-603 |
 | Visual effects | Projectile trails, impacts, ice, fire, smoke, pooled effects | Effects subscribe to combat events | TD-602, TD-504 |
@@ -240,8 +240,13 @@ Do not start the pipeline until the MVP loop is accepted and the required silhou
 | Backlog item | Visual content role |
 | --- | --- |
 | TD-101 | Procedural ground, road, pads, spawn/goal |
-| TD-110 | Visual foundation: key registry, palette, footprints, decoration layer, visual lab |
-| TD-108 | Procedural reference dressing: bridge, gate, river, cliffs, forest, camp props |
+| TD-110 | Visual key registry and fallback |
+| TD-111 | Palette, material kit, footprints, and the visual lab |
+| TD-112 | Separate decoration layer in map data |
+| TD-108 | Reference terrain shell: terraces, cliffs, island silhouette |
+| TD-113 | River, waterfall, and stone bridge |
+| TD-114 | Castle gate, stairs, banners, and torches |
+| TD-115 | Forest and camp props |
 | TD-103 | Procedural archer tower and placement feedback |
 | TD-201–TD-204 | Enemy definitions and placeholder enemy visuals |
 | TD-302–TD-305 | Four tower silhouettes and distinct tower identities |
@@ -270,10 +275,10 @@ See [`VISUAL-ARCHITECTURE.md`](VISUAL-ARCHITECTURE.md) §12. In short: the same 
 1. When to start the Blender/GLB pipeline (after TD-107 is the recommended earliest point).
 2. Asset source, licensing, and versioning policy.
 
-Decisions closed by TD-110 and recorded in its design document:
+Decisions closed by the visual-foundation items TD-110–TD-112:
 
-- Target polygon and texture budgets per enemy, tower, and prop — see the budgets table above.
-- Whether map decoration anchors belong in `MapDefinition` or a separate decoration layer — a separate decoration layer, so the gameplay map definition stays about routes, pads, spawn, and goal.
+- Target polygon and texture budgets per enemy, tower, and prop — see the budgets table above; implemented with TD-111.
+- Whether map decoration anchors belong in `MapDefinition` or a separate decoration layer — a separate decoration layer, so the gameplay map definition stays about routes, pads, spawn, and goal; implemented with TD-112.
 
 Decisions closed by the visual architecture:
 

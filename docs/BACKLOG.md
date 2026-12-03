@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (1/10) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (1/15) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -75,21 +75,61 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **OpenSpec change:** `td-101-single-road-map`
 - **Archived:** `openspec/changes/archive/2026-12-03-td-101-single-road-map/`
 
-### TD-110 — Visual foundation: keys, palette, footprints, and a visual lab
+### TD-110 — Visual registry and fallback
 
 - **Status:** TODO · **Priority:** P0 · **Depends on:** TD-101
-- **Scope:** Introduce the visual layer foundation before any content dressing. Add a typed `visualKey` set and a render-side registry that resolves keys to procedural visuals and falls back to a clearly visible placeholder for unknown keys; a shared palette and a fixed material set; written gameplay footprints (scale, pivot, forward axis) per content category; a separate decoration layer in map data so props stay out of the gameplay map definition; and a dev-only visual lab page that renders every registered key on a grid so silhouettes and scales can be reviewed in isolation. Rendering stays an adapter: no simulation, content, or map module imports Three.js.
-- **Done when:** every registered key creates and disposes a visual without errors; an unknown key renders a visible fallback instead of throwing; all visuals use the shared palette and material set; each content category has a written footprint and pivot convention; decoration anchors live in a decoration layer rather than in `MapDefinition`; the lab page lists every registered key; unit tests cover registry lookup, fallback, and disposal.
-- **OpenSpec change:** `td-110-visual-foundation`
-- **Note:** Prerequisite for TD-108 and for every later tower, enemy, and prop item. The authoring rules, kit, palette, footprints, and the prototype workflow are described in [`plan-visual-content.md`](plan-visual-content.md); this item implements the foundation that plan describes. Later backlog items keep their existing identifiers.
+- **Scope:** Add a typed `visualKey` set and a render-side registry/factory that resolves a key to a procedural visual and returns a clearly visible placeholder for an unknown key. Register one or two starter keys to prove the path end to end. Rendering stays an adapter: no simulation, content, or map module imports Three.js. Palette, footprints, the visual lab, and the decoration layer are handled by TD-111 and TD-112.
+- **Done when:** every registered key creates and disposes a visual without errors; an unknown key renders a visible fallback instead of throwing; unit tests cover registry lookup, fallback, and disposal; no non-render module imports Three.js.
+- **OpenSpec change:** `td-110-visual-registry`
+- **Note:** First slice of the split visual-foundation work. Prerequisite for TD-111, TD-112, and every later visual item.
 
-### TD-108 — Reference slice dressing
+### TD-111 — Visual kit, palette, footprints, and lab
 
-- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-101, TD-110
-- **Scope:** Dress the single-lane MVP slice from `docs/map-ref-1.jpg` with static placeholder geometry: meadow terraces and cliff edges, river and waterfall, stone bridge, castle gate with stairs, pine forest, boulders, ruins, tents, fences, cart, lamps, banners, and torches. Give the MVP archer a reference-style wooden watchtower visual. Keep the road, four pads, spawn, and goal unobstructed. Use instancing or shared geometry for repeated props. Add no simulation, enemy, tower, wave, economy, or audio rules, and no second road.
-- **Done when:** at gameplay camera distance the slice reads like the reference; the road and all four pads stay visible and unblocked; the archer watchtower is recognizable; repeated props use instancing or shared geometry; no console errors or frame-rate regression; existing MVP mechanics still pass; the manual check is recorded in the verification backlog.
-- **OpenSpec change:** `td-108-reference-map-dressing`
-- **Note:** Scheduled after TD-110, which provides the visual registry, palette, footprints, and lab this item builds on. Authoring rules are in [`plan-visual-content.md`](plan-visual-content.md).
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-110
+- **Scope:** Add the shared visual kit: a small palette, a fixed material set, and written gameplay footprints (scale, pivot, forward axis) per content category. Add a dev-only visual lab page that renders every registered key on a grid with a footprint ring and scale reference, using the same registry and factories as the game. The lab is not reachable in the normal game flow and never touches simulation state.
+- **Done when:** all visuals use the shared palette and material set; each content category has a written footprint and pivot convention; the lab lists every registered key and shows silhouette, scale, and pivot; no duplicate render path or simulation state is used.
+- **OpenSpec change:** `td-111-visual-kit-lab`
+- **Note:** Second slice of the split visual-foundation work. The authoring rules are in [`plan-visual-content.md`](plan-visual-content.md).
+
+### TD-112 — Decoration layer in map data
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-110
+- **Scope:** Add a separate decoration layer for the map so props stay out of the gameplay `MapDefinition`. Anchors carry a `visualKey`, position, rotation, scale, and optional seed; `MapDefinition` remains about bounds, routes, pads, spawn, goal, and road width. Add validation and tests for the anchors. No rendering content is added in this item.
+- **Done when:** decoration anchors live in a decoration layer rather than `MapDefinition`; invalid or missing keys are caught by validation; map data still contains no Three.js types; tests cover the new contract.
+- **OpenSpec change:** `td-112-decoration-layer`
+- **Note:** Third slice of the split visual-foundation work. TD-108 and the later visual items consume this layer.
+
+### TD-108 — Reference terrain shell
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-101, TD-110, TD-111, TD-112
+- **Scope:** Build the terrain shell of the single-lane slice from `docs/map-ref-1.jpg`: meadow terraces, cliff edges, ground patches, and the island silhouette. Keep the road, four pads, spawn, and goal unobstructed. Use instancing or shared geometry for repeated ground detail. Add no river, bridge, castle, forest, camp props, simulation, or gameplay rules; those follow in TD-113–TD-115.
+- **Done when:** at gameplay camera distance the terrain reads like the reference; the road and all four pads stay visible and unblocked; terrain objects are instanced or share geometry; no console errors or frame-rate regression; the manual check is recorded in the verification backlog.
+- **OpenSpec change:** `td-108-reference-terrain`
+- **Note:** First slice of the split reference-dressing work. Water and bridge, castle gate, and forest/camp props follow in TD-113–TD-115.
+
+### TD-113 — Water and stone bridge
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-108, TD-112
+- **Scope:** Add the river, waterfall, and stone bridge from the reference slice, aligned with the route crossing. Water and bridge are visual only: no gameplay rules, collision, pathing changes, or second road. Keep the road and pads readable and unobstructed.
+- **Done when:** the river and bridge align with the route; the waterfall is readable; the bridge does not hide the road or pads; no simulation changes; the manual check is recorded.
+- **OpenSpec change:** `td-113-water-bridge`
+- **Note:** Second slice of the split reference-dressing work.
+
+### TD-114 — Castle gate
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-108, TD-112
+- **Scope:** Add the castle gate visual at the goal: gate, stairs, banners, and torches. It is a visual goal marker, not a castle system; no victory, gate health, or gameplay rules. Keep the goal and route endpoint readable.
+- **Done when:** the gate reads as the route destination; stairs and banners align with the goal; torches are emissive props without dynamic lighting; no simulation changes; the manual check is recorded.
+- **OpenSpec change:** `td-114-castle-gate`
+- **Note:** Third slice of the split reference-dressing work.
+
+### TD-115 — Forest and camp props
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-108, TD-112
+- **Scope:** Add the forest and camp dressing from the reference: pines, boulders, ruins, tents, fences, cart, and lamps. Use instancing or shared geometry for repeated props. Props frame the play area and never hide the road, pads, spawn, or goal.
+- **Done when:** the slice reads as a forest camp; repeated props use instancing or shared geometry; road and pads stay clear; no console errors or frame-rate regression; no simulation changes; the manual check is recorded.
+- **OpenSpec change:** `td-115-forest-camp-props`
+- **Note:** Fourth slice of the split reference-dressing work.
 
 ### TD-102 — Enemy movement, health, and leaks
 
@@ -100,9 +140,9 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-103 — Tower placement on pads
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-101, TD-004
-- **Scope:** Add one basic archer tower prototype, a tower shop button, pad selection, cost deduction, occupancy checks, invalid-placement feedback, and cancel behavior.
-- **Done when:** a tower can be placed only on an empty pad with enough money; the cost is deducted exactly once; occupied pads and insufficient funds are rejected with feedback; the placed tower is visible.
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-101, TD-004, TD-111
+- **Scope:** Add one basic archer tower prototype with a reference-style wooden watchtower visual, a tower shop button, pad selection, cost deduction, occupancy checks, invalid-placement feedback, and cancel behavior.
+- **Done when:** a tower can be placed only on an empty pad with enough money; the cost is deducted exactly once; occupied pads and insufficient funds are rejected with feedback; the placed tower is visible and recognizable as the wooden watchtower.
 - **OpenSpec change:** `td-103-tower-placement`
 
 ### TD-104 — Tower combat, projectiles, and rewards
@@ -352,7 +392,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-608 — GLB asset pipeline and swapability proof
 
-- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-108, TD-104
+- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-103, TD-104, TD-111
 - **Scope:** Introduce the first external asset pipeline. Model the archer watchtower in Blender, export it as GLB, add a loader and a factory that resolves the archer key to the loaded model, and keep the procedural implementation as the fallback. Prove the swap end to end: the tower shoots from the same muzzle point, turns toward the same target, spawns projectiles in the same place, and keeps the same scale and footprint. Add no gameplay rules, change no stats, and change no content definition.
 - **Done when:** the GLB archer renders in place of the procedural one through the same visual interface; the muzzle position, aim direction, projectile spawn point, and scale match the procedural version; a failed or missing model falls back to the procedural visual without breaking the game; gameplay rules and their tests are unchanged; the model source, export settings, and license are recorded; the dependency is approved before it is added.
 - **OpenSpec change:** `td-608-glb-asset-pipeline`

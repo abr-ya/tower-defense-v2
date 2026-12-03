@@ -1,6 +1,6 @@
 # Map Reference Analysis
 
-Status: visual reference for the first playable map slice, implemented by backlog item TD-108. This is **not** the canonical layout.
+Status: visual reference for the first playable map slice, implemented by backlog items TD-108–TD-115. This is **not** the canonical layout.
 
 ## Canon reminder
 
@@ -134,9 +134,9 @@ Use this fragment directly as the first playable slice:
 
 - 80×45 world units; one lane; spawn at the lower-right edge; goal at the castle gate.
 - Four MVP pads (P1, P3, P4, P5); P2 is deferred to TD-403.
-- TD-101 establishes the road, pads, spawn, and goal. TD-108 adds the static dressing.
+- TD-101 establishes the road, pads, spawn, and goal. TD-108–TD-115 add the static dressing in slices.
 - Placeholder archer tower on one pad in TD-103; other towers stay visual references until their backlog items.
-- Bridge, river, gate, and cliffs are simple visual placeholders in TD-108. They add no gameplay rules; TD-402 extends them into real terrain.
+- Bridge, river, gate, and cliffs are simple visual placeholders in TD-108–TD-115. They add no gameplay rules; TD-402 extends them into real terrain.
 - Data lives in `MapDefinition`: waypoints, pads, goal, and decoration anchors. No Three.js types in map data.
 
 Scaling to the full map:
@@ -148,16 +148,16 @@ Scaling to the full map:
 
 ## Scope notes
 
-- TD-101 delivers the map contract: road, spawn, goal, and four pads. TD-108, scheduled immediately after it, adds the static reference dressing, including visual-only bridge, river, gate, cliffs, and camp props.
+- TD-101 delivers the map contract: road, spawn, goal, and four pads. The visual foundation (TD-110–TD-112) and the reference slices (TD-108–TD-115) add the static dressing, including visual-only bridge, river, gate, cliffs, and camp props.
 - The reference includes five pads; the MVP uses four. P2 is deferred to the final pad layout in TD-403.
 - The reference shows one lane, not the canonical two. Mirroring the approach preserves the two-road requirement.
 - The reference shows all four tower types. Only the archer belongs to the MVP; the other models are visual targets for TD-303–TD-305.
-- Real river crossings and castle systems remain in TD-402; TD-108 placeholders are expected to be extended there, not protected as final terrain.
+- Real river crossings and castle systems remain in TD-402; the TD-113/TD-114 placeholders are expected to be extended there, not protected as final terrain.
 
 ## Decisions
 
-1. `map-ref-1.jpg` is the visual target for the MVP slice. **Resolved:** yes, via TD-108.
+1. `map-ref-1.jpg` is the visual target for the MVP slice. **Resolved:** yes, via TD-108–TD-115.
 2. Four pads in the MVP. **Resolved:** four; P2 waits for TD-403.
-3. Placeholder bridge and gate geometry. **Resolved:** visual-only placeholders in TD-108.
+3. Placeholder bridge and gate geometry. **Resolved:** visual-only placeholders in TD-113/TD-114.
 4. Orthographic or mild-perspective gameplay camera. **Open:** recommendation is orthographic.
 5. Flat-shaded low-poly materials first, textures later. **Open:** recommendation is flat-shaded first.
