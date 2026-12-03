@@ -65,7 +65,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-101 — Single-road map and tower pads
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-002, TD-003
+- **Status:** IN PROGRESS · **Priority:** P0 · **Depends on:** TD-002, TD-003
 - **Scope:** Define a map with one polyline route, one spawn point, one goal, and four fixed tower pads. Render ground and road from map data. Keep the map definition free of Three.js types.
 - **Done when:** the route can be sampled for movement; four pads are exposed to placement logic; the road visually matches the waypoints; no rendering types leak into map data.
 - **OpenSpec change:** `td-101-single-road-map`

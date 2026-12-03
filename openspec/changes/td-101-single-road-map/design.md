@@ -33,7 +33,7 @@ Map data uses world coordinates centered on the origin: `x` from −40 to 40 and
 Route waypoints (x, z):
 
 ```
-(39, 17) spawn
+(37, 16) spawn
 (25, 15.5)
 (14, 9.5)   bridge area in TD-108
 (7.5, 8.5)
@@ -57,22 +57,25 @@ Route waypoints (x, z):
 
 Four MVP pads (P1, P3, P4, P5 from the reference; P2 waits for TD-403):
 
-| Pad | Position | Radius |
-| --- | --- | --- |
-| P1 | (−16, −1.5) | 2.4 |
-| P3 | (16.5, −2.5) | 2.4 |
-| P4 | (−8, 7) | 2.4 |
-| P5 | (−16, 13) | 2.4 |
+| Pad | Position | Radius | Distance to lane |
+| --- | --- | --- | --- |
+| P1 | (−16, −1.5) | 2.4 | 5.57 |
+| P3 | (17, −11.5) | 2.4 | 5.73 |
+| P4 | (−8, 15.5) | 2.4 | 5.77 |
+| P5 | (−16, 15.5) | 2.4 | 5.50 |
 
-The route is deliberately read as an S-curve: spawn on the right, a long sweep left, a loop around P4, then a return east and north to the goal. The shape matches the reference composition without drawing the bridge or gate yet.
+Every pad keeps at least 0.5 units of grass between its rim and the sand road, so the lane stays continuous and a tower on a pad never blocks the path.
+
+The route is deliberately read as an S-curve: spawn on the right, a long sweep left, a loop around the upper-left pads, then a return east and north to the goal. The shape matches the reference composition without drawing the bridge or gate yet.
 
 ### 2. Pure map types and distance sampling
 
-`src/map/types.ts` defines `WorldPoint`, `MapBounds`, `WaypointRoute`, `TowerPad`, and `MapDefinition`. `src/map/route.ts` provides:
+`src/map/types.ts` defines `WorldPoint`, `MapBounds`, `WaypointRoute`, `TowerPad`, and `MapDefinition`. `MapDefinition` carries the road width so the renderer and the map rules share one number instead of duplicating it. `src/map/route.ts` provides:
 
 ```ts
 getRouteLength(route: WaypointRoute): number
 sampleRoute(route: WaypointRoute, distance: number): RouteSample
+distanceToRoute(route: WaypointRoute, point: WorldPoint): number
 ```
 
 - `RouteSample` contains a new `position`, a normalized `direction`, and the clamped `distance`.
@@ -80,6 +83,7 @@ sampleRoute(route: WaypointRoute, distance: number): RouteSample
 - At an exact interior waypoint the outgoing segment direction wins; at the end the last segment direction is used.
 - Negative or oversized distances clamp to the first or last point.
 - Zero-length segments are skipped so a duplicated waypoint cannot produce a NaN direction.
+- `distanceToRoute` returns the shortest distance from a point to the polyline; placement and dressing use it to keep towers and props off the lane.
 - Sampling allocates a small result object per call. With fewer than twenty waypoints and a bounded enemy count this is not a hot-path problem; if profiling later shows churn, the API can move to a reusable output object without changing the map data.
 
 Why not precompute a sampler object now: no caller needs it yet, and the pure functions are easier to test and reuse.
@@ -111,6 +115,7 @@ Why a ribbon instead of extruded shapes or textures: it is deterministic, follow
 - Pad rim: shared `TorusGeometry(2.4, 0.14, 8, 40)` rotated flat onto the ground.
 - Spawn marker: cyan flat ring; goal marker: larger gold ring.
 - Ground: playable plane at `y = 0` with a slightly larger dark-green base plane below it, so the map edge reads as an island rather than a floating rectangle.
+- Road width comes from `map.roadWidth`; the renderer adds a 0.7 stone edge underneath the sand ribbon.
 
 All geometries and materials are shared where possible and disposed once.
 
@@ -125,21 +130,21 @@ distance           = max(verticalDistance, horizontalDistance) * margin
 position           = (0, sin(pitch) * distance, cos(pitch) * distance)
 ```
 
-`margin` is 1.15. The camera refits after every resize, which keeps the whole map visible on desktop and portrait windows; portrait shows the map smaller rather than cropping it.
+`margin` is 1.45. The camera refits after every resize, which keeps the whole map visible on desktop and portrait windows; portrait shows the map smaller rather than cropping it.
 
 ### 7. Verification
 
-- Unit tests cover route length, start/mid/corner/end sampling, clamping, and zero-length segments.
-- Map tests cover one route, four unique pads, spawn/goal endpoints, bounds containment, and non-overlapping pads.
+- Unit tests cover route length, start/mid/corner/end sampling, clamping, zero-length segments, and the distance from a point to the lane.
+- Map tests cover one route, four unique pads, spawn/goal endpoints, bounds containment, non-overlapping pads, and pads that keep clear of the road.
 - The manual browser check (`VB-014`) covers road shape, pad visibility, camera framing, resize, and console cleanliness.
 
 ## Risks / Trade-offs
 
 - **Road ribbon pinches on sharp bends** → keep the route smooth; the manual check catches artifacts. A fallback to segment normals is a small follow-up if needed.
-- **Pads look detached from the road** → positions are on the shoulder within roughly 3–7 units of the route; adjust after the first screenshot.
+- **Pads block the lane** → every pad keeps at least 0.5 units of grass between its rim and the sand road, and a map test enforces it, so the road stays continuous and TD-103 towers never stand on the path.
 - **Portrait camera pulls far back** → the map stays fully visible but smaller; gameplay input is not in scope yet.
 - **Removing the TD-002 grid changes the familiar scene** → the map ground and road replace the placeholder; the lighting and depth remain.
-- **Map data and renderer drift** → the map view consumes only `MapDefinition`, and map tests enforce the contract.
+- **Map data and renderer drift** → the map view consumes only `MapDefinition`, including the road width, and map tests enforce the contract.
 
 ## Migration Plan
 

@@ -8,7 +8,7 @@ Defines the playable map as pure data and renders its ground, road, tower pads, 
 
 ### Requirement: Map definition
 
-The map SHALL describe its bounds, waypoint routes, spawn, goal, and tower pads as plain data that contains no rendering-library types. The prototype map SHALL contain one route with at least two waypoints and exactly four tower pads with unique identifiers.
+The map SHALL describe its bounds, road width, waypoint routes, spawn, goal, and tower pads as plain data that contains no rendering-library types. The prototype map SHALL contain one route with at least two waypoints and exactly four tower pads with unique identifiers.
 
 #### Scenario: Prototype map has one route and four pads
 
@@ -24,6 +24,11 @@ The map SHALL describe its bounds, waypoint routes, spawn, goal, and tower pads 
 
 - **WHEN** the map is loaded
 - **THEN** every route waypoint and every pad lies inside the map bounds, and no two pads overlap
+
+#### Scenario: Pads stay clear of the road
+
+- **WHEN** the map is loaded
+- **THEN** every pad keeps a distance from the route that is at least its own radius plus half the road width
 
 ### Requirement: Route sampling
 
@@ -56,7 +61,7 @@ The application SHALL render the map ground, a road strip that follows every rou
 #### Scenario: Road follows the waypoints
 
 - **WHEN** the map is rendered
-- **THEN** the road strip passes through every waypoint without gaps or sharp detached edges
+- **THEN** the road strip passes through every waypoint without gaps or sharp detached edges, and no pad covers the strip
 
 #### Scenario: Pads and endpoints are visible
 
