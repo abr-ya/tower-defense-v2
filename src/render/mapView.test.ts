@@ -1,0 +1,68 @@
+import { Scene } from "three";
+import { describe, expect, it } from "vitest";
+import { PROTOTYPE_MAP } from "../map/prototypeMap";
+import { buildRibbonGeometry, createMapView } from "./mapView";
+
+describe("buildRibbonGeometry", () => {
+  const points = [
+    { x: 0, z: 0 },
+    { x: 5, z: 0 },
+    { x: 5, z: 5 },
+  ];
+
+  it("creates two vertices per waypoint", () => {
+    const geometry = buildRibbonGeometry(points, 4, 0.02);
+    const position = geometry.getAttribute("position");
+
+    expect(position.count).toBe(points.length * 2);
+    expect(geometry.getIndex()?.count).toBe((points.length - 1) * 6);
+
+    geometry.dispose();
+  });
+
+  it("keeps every coordinate finite at a corner", () => {
+    const geometry = buildRibbonGeometry(points, 4, 0.02);
+    const position = geometry.getAttribute("position");
+
+    for (let index = 0; index < position.count; index += 1) {
+      expect(Number.isFinite(position.getX(index))).toBe(true);
+      expect(Number.isFinite(position.getY(index))).toBe(true);
+      expect(Number.isFinite(position.getZ(index))).toBe(true);
+    }
+
+    geometry.dispose();
+  });
+
+  it("survives duplicated waypoints", () => {
+    const geometry = buildRibbonGeometry(
+      [
+        { x: 0, z: 0 },
+        { x: 0, z: 0 },
+        { x: 5, z: 0 },
+      ],
+      4,
+      0.02,
+    );
+    const position = geometry.getAttribute("position");
+
+    for (let index = 0; index < position.count; index += 1) {
+      expect(Number.isFinite(position.getX(index))).toBe(true);
+      expect(Number.isFinite(position.getZ(index))).toBe(true);
+    }
+
+    geometry.dispose();
+  });
+});
+
+describe("createMapView", () => {
+  it("adds one map group and removes it on dispose", () => {
+    const scene = new Scene();
+    const view = createMapView(scene, PROTOTYPE_MAP);
+
+    expect(scene.children).toHaveLength(1);
+
+    view.dispose();
+
+    expect(scene.children).toHaveLength(0);
+  });
+});

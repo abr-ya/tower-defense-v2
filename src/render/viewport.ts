@@ -2,34 +2,40 @@ import {
   AmbientLight,
   Color,
   DirectionalLight,
-  GridHelper,
-  Mesh,
-  MeshStandardMaterial,
+  MathUtils,
   PerspectiveCamera,
-  PlaneGeometry,
   Scene,
   SRGBColorSpace,
   WebGLRenderer,
 } from "three";
+import type { MapBounds } from "../map/types";
 import { getViewportMetrics } from "./viewportMetrics";
 
+export interface ViewportOptions {
+  mapBounds?: MapBounds;
+}
+
 export interface Viewport {
+  scene: Scene;
   render: () => void;
   dispose: () => void;
 }
 
-const GROUND_SIZE = 40;
+const CAMERA_FOV = 50;
+const CAMERA_PITCH = MathUtils.degToRad(55);
+const CAMERA_MARGIN = 1.45;
 
-export function createViewport(canvas: HTMLCanvasElement): Viewport {
+export function createViewport(
+  canvas: HTMLCanvasElement,
+  options: ViewportOptions = {},
+): Viewport {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.outputColorSpace = SRGBColorSpace;
 
   const scene = new Scene();
   scene.background = new Color(0x0b1020);
 
-  const camera = new PerspectiveCamera(55, 1, 0.1, 200);
-  camera.position.set(0, 10, 14);
-  camera.lookAt(0, 0, 0);
+  const camera = new PerspectiveCamera(CAMERA_FOV, 1, 0.1, 400);
 
   const ambientLight = new AmbientLight(0xffffff, 1.2);
   scene.add(ambientLight);
@@ -38,19 +44,29 @@ export function createViewport(canvas: HTMLCanvasElement): Viewport {
   directionalLight.position.set(6, 12, 8);
   scene.add(directionalLight);
 
-  const groundGeometry = new PlaneGeometry(GROUND_SIZE, GROUND_SIZE);
-  const groundMaterial = new MeshStandardMaterial({
-    color: 0x2f4a35,
-    roughness: 1,
-    metalness: 0,
-  });
-  const ground = new Mesh(groundGeometry, groundMaterial);
-  ground.rotation.x = -Math.PI / 2;
-  scene.add(ground);
+  const fitCamera = (aspect: number): void => {
+    if (!options.mapBounds) {
+      camera.position.set(0, 10, 14);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+      return;
+    }
 
-  const grid = new GridHelper(GROUND_SIZE, 40, 0x4f7a5a, 0x243a2a);
-  grid.position.y = 0.01;
-  scene.add(grid);
+    const { width, depth } = options.mapBounds;
+    const halfFov = MathUtils.degToRad(camera.fov) / 2;
+    const verticalDistance = depth / (2 * Math.tan(halfFov));
+    const horizontalDistance = width / (2 * Math.tan(halfFov) * aspect);
+    const distance =
+      Math.max(verticalDistance, horizontalDistance) * CAMERA_MARGIN;
+
+    camera.position.set(
+      0,
+      Math.sin(CAMERA_PITCH) * distance,
+      Math.cos(CAMERA_PITCH) * distance,
+    );
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  };
 
   const resize = (): void => {
     const { width, height, pixelRatio } = getViewportMetrics(
@@ -62,7 +78,7 @@ export function createViewport(canvas: HTMLCanvasElement): Viewport {
     renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.updateProjectionMatrix();
+    fitCamera(camera.aspect);
     renderer.render(scene, camera);
   };
 
@@ -75,22 +91,9 @@ export function createViewport(canvas: HTMLCanvasElement): Viewport {
 
   const dispose = (): void => {
     window.removeEventListener("resize", resize);
-
-    groundGeometry.dispose();
-    groundMaterial.dispose();
-    grid.geometry.dispose();
-
-    if (Array.isArray(grid.material)) {
-      for (const material of grid.material) {
-        material.dispose();
-      }
-    } else {
-      grid.material.dispose();
-    }
-
     renderer.dispose();
     renderer.forceContextLoss();
   };
 
-  return { render, dispose };
+  return { scene, render, dispose };
 }
