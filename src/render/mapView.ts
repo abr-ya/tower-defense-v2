@@ -5,13 +5,13 @@ import {
   Float32BufferAttribute,
   Group,
   Mesh,
-  MeshStandardMaterial,
   PlaneGeometry,
   RingGeometry,
   Scene,
   TorusGeometry,
 } from "three";
 import type { MapDefinition, WorldPoint } from "../map/types";
+import { MATERIALS, PALETTE } from "./visuals/kit";
 
 const ROAD_EDGE_OVERSET = 0.7;
 const ROAD_Y = 0.02;
@@ -33,9 +33,7 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
       map.bounds.depth + BASE_MARGIN,
     ),
   );
-  const baseMaterial = track(
-    new MeshStandardMaterial({ color: 0x2f4a35, roughness: 1 }),
-  );
+  const baseMaterial = track(MATERIALS.matte(PALETTE.groundBase));
   const base = new Mesh(baseGeometry, baseMaterial);
   base.rotation.x = -Math.PI / 2;
   base.position.y = -0.08;
@@ -44,9 +42,7 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
   const groundGeometry = track(
     new PlaneGeometry(map.bounds.width, map.bounds.depth),
   );
-  const groundMaterial = track(
-    new MeshStandardMaterial({ color: 0x6f8f3a, roughness: 1 }),
-  );
+  const groundMaterial = track(MATERIALS.matte(PALETTE.ground));
   const ground = new Mesh(groundGeometry, groundMaterial);
   ground.rotation.x = -Math.PI / 2;
   group.add(ground);
@@ -61,26 +57,18 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
         ROAD_EDGE_Y,
       ),
     );
-    const edgeMaterial = track(
-      new MeshStandardMaterial({ color: 0x9a8765, roughness: 1 }),
-    );
+    const edgeMaterial = track(MATERIALS.matte(PALETTE.roadEdge));
     group.add(new Mesh(edgeGeometry, edgeMaterial));
 
     const roadGeometry = track(
       buildRibbonGeometry(route.points, map.roadWidth, ROAD_Y),
     );
-    const roadMaterial = track(
-      new MeshStandardMaterial({ color: 0xd9a45c, roughness: 1 }),
-    );
+    const roadMaterial = track(MATERIALS.matte(PALETTE.road));
     group.add(new Mesh(roadGeometry, roadMaterial));
   }
 
-  const padMaterial = track(
-    new MeshStandardMaterial({ color: 0xb08f5c, roughness: 1 }),
-  );
-  const rimMaterial = track(
-    new MeshStandardMaterial({ color: 0xc9b79a, roughness: 1 }),
-  );
+  const padMaterial = track(MATERIALS.matte(PALETTE.pad));
+  const rimMaterial = track(MATERIALS.matte(PALETTE.padRim));
 
   for (const pad of map.pads) {
     const padGeometry = track(
@@ -100,26 +88,16 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
   }
 
   const spawnGeometry = track(new RingGeometry(1.1, 1.5, 32));
-  const spawnMaterial = track(
-    new MeshStandardMaterial({
-      color: 0x4fb6d8,
-      roughness: 0.8,
-      side: DoubleSide,
-    }),
-  );
+  const spawnMaterial = track(MATERIALS.unlit(PALETTE.spawn));
+  spawnMaterial.side = DoubleSide;
   const spawnMarker = new Mesh(spawnGeometry, spawnMaterial);
   spawnMarker.rotation.x = -Math.PI / 2;
   spawnMarker.position.set(map.spawn.x, 0.03, map.spawn.z);
   group.add(spawnMarker);
 
   const goalGeometry = track(new RingGeometry(1.6, 2.1, 40));
-  const goalMaterial = track(
-    new MeshStandardMaterial({
-      color: 0xe0b23f,
-      roughness: 0.7,
-      side: DoubleSide,
-    }),
-  );
+  const goalMaterial = track(MATERIALS.unlit(PALETTE.goal));
+  goalMaterial.side = DoubleSide;
   const goalMarker = new Mesh(goalGeometry, goalMaterial);
   goalMarker.rotation.x = -Math.PI / 2;
   goalMarker.position.set(map.goal.x, 0.03, map.goal.z);

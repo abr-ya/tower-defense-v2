@@ -1,5 +1,7 @@
-import { Mesh, MeshBasicMaterial } from "three";
+import { Box3, Mesh, MeshBasicMaterial } from "three";
 import { describe, expect, it } from "vitest";
+import { getFootprintForVisualKey } from "./footprints";
+import { PALETTE } from "./kit";
 import {
   createStarterVisualRegistry,
   STARTER_VISUAL_KEYS,
@@ -65,6 +67,33 @@ describe("createStarterVisualRegistry", () => {
     expect(() => second.dispose()).not.toThrow();
   });
 
+  it("fits starter visuals inside their footprints", () => {
+    const registry = createStarterVisualRegistry();
+
+    for (const key of STARTER_VISUAL_KEYS) {
+      const instance = registry.create(key);
+      const footprint = getFootprintForVisualKey(key);
+      const bounds = new Box3().setFromObject(instance.object);
+
+      expect(bounds.min.y).toBeGreaterThanOrEqual(-0.01);
+      expect(bounds.max.y).toBeGreaterThanOrEqual(footprint.height[0]);
+      expect(bounds.max.y).toBeLessThanOrEqual(footprint.height[1]);
+
+      if (footprint.radius !== undefined) {
+        const radius = Math.max(
+          Math.abs(bounds.min.x),
+          Math.abs(bounds.max.x),
+          Math.abs(bounds.min.z),
+          Math.abs(bounds.max.z),
+        );
+
+        expect(radius).toBeLessThanOrEqual(footprint.radius + 0.01);
+      }
+
+      instance.dispose();
+    }
+  });
+
   it("returns a visible marked fallback for an unknown key", () => {
     const registry = createStarterVisualRegistry();
     const fallback = registry.create("prop.unknown");
@@ -75,7 +104,7 @@ describe("createStarterVisualRegistry", () => {
 
     const material = (marker as Mesh).material;
     expect(material).toBeInstanceOf(MeshBasicMaterial);
-    expect((material as MeshBasicMaterial).color.getHex()).toBe(0xff2bd6);
+    expect((material as MeshBasicMaterial).color.getHex()).toBe(PALETTE.warning);
 
     fallback.dispose();
   });

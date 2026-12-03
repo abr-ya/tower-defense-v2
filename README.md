@@ -4,7 +4,7 @@ Browser-based 3D tower defence game built with TypeScript and Three.js. The play
 
 ## Project status
 
-Stage 1 is in progress: the prototype single-road map with four tower pads is in place. TD-111 (visual kit, palette, footprints, and lab) is the next item.
+Stage 1 is in progress: the prototype single-road map, shared visual kit, and visual lab are in place. TD-112 (decoration layer in map data) is the next item.
 
 ## Development approach
 
