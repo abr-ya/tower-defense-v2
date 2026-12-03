@@ -5,7 +5,7 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-112.
+**Current focus:** TD-108.
 
 **Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (3/15) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (4/15) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -95,10 +95,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-112 — Decoration layer in map data
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-110
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-110
 - **Scope:** Add a separate decoration layer for the map so props stay out of the gameplay `MapDefinition`. Anchors carry a `visualKey`, position, rotation, scale, and optional seed; `MapDefinition` remains about bounds, routes, pads, spawn, goal, and road width. Add validation and tests for the anchors. No rendering content is added in this item.
 - **Done when:** decoration anchors live in a decoration layer rather than `MapDefinition`; invalid or missing keys are caught by validation; map data still contains no Three.js types; tests cover the new contract.
 - **OpenSpec change:** `td-112-decoration-layer`
+- **Archived:** `openspec/changes/archive/2026-12-03-td-112-decoration-layer/`
 - **Note:** Third slice of the split visual-foundation work. TD-108 and the later visual items consume this layer.
 
 ### TD-108 — Reference terrain shell
