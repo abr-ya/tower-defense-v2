@@ -5,7 +5,7 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-111.
+**Current focus:** TD-112.
 
 **Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (2/15) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (3/15) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -86,10 +86,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-111 — Visual kit, palette, footprints, and lab
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-110
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-110
 - **Scope:** Add the shared visual kit: a small palette, a fixed material set, and written gameplay footprints (scale, pivot, forward axis) per content category. Add a dev-only visual lab page that renders every registered key on a grid with a footprint ring and scale reference, using the same registry and factories as the game. The lab is not reachable in the normal game flow and never touches simulation state.
 - **Done when:** all visuals use the shared palette and material set; each content category has a written footprint and pivot convention; the lab lists every registered key and shows silhouette, scale, and pivot; no duplicate render path or simulation state is used.
 - **OpenSpec change:** `td-111-visual-kit-lab`
+- **Archived:** `openspec/changes/archive/2026-12-03-td-111-visual-kit-lab/`
 - **Note:** Second slice of the split visual-foundation work. The authoring rules are in [`plan-visual-content.md`](plan-visual-content.md).
 
 ### TD-112 — Decoration layer in map data
