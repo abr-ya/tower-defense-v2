@@ -5,18 +5,17 @@ import {
   Float32BufferAttribute,
   Group,
   Mesh,
-  PlaneGeometry,
   RingGeometry,
   Scene,
   TorusGeometry,
 } from "three";
 import type { MapDefinition, WorldPoint } from "../map/types";
+import { createTerrainShell } from "./terrain";
 import { MATERIALS, PALETTE } from "./visuals/kit";
 
 const ROAD_EDGE_OVERSET = 0.7;
 const ROAD_Y = 0.02;
 const ROAD_EDGE_Y = 0.01;
-const BASE_MARGIN = 12;
 
 export interface MapView {
   dispose: () => void;
@@ -26,26 +25,8 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
   const group = new Group();
   group.name = `map-${map.id}`;
   const disposables: Array<{ dispose: () => void }> = [];
-
-  const baseGeometry = track(
-    new PlaneGeometry(
-      map.bounds.width + BASE_MARGIN,
-      map.bounds.depth + BASE_MARGIN,
-    ),
-  );
-  const baseMaterial = track(MATERIALS.matte(PALETTE.groundBase));
-  const base = new Mesh(baseGeometry, baseMaterial);
-  base.rotation.x = -Math.PI / 2;
-  base.position.y = -0.08;
-  group.add(base);
-
-  const groundGeometry = track(
-    new PlaneGeometry(map.bounds.width, map.bounds.depth),
-  );
-  const groundMaterial = track(MATERIALS.matte(PALETTE.ground));
-  const ground = new Mesh(groundGeometry, groundMaterial);
-  ground.rotation.x = -Math.PI / 2;
-  group.add(ground);
+  const terrain = createTerrainShell(map);
+  group.add(terrain.group);
 
   const route = map.routes[0];
 
@@ -107,6 +88,7 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
 
   return {
     dispose: () => {
+      terrain.dispose();
       for (const item of disposables) {
         item.dispose();
       }

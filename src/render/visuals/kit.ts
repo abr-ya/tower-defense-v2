@@ -2,7 +2,13 @@ import { MeshBasicMaterial, MeshStandardMaterial } from "three";
 
 export const PALETTE = {
   ground: 0x6f8f3a,
+  grass: 0x8fae3f,
+  grassLight: 0xa7c05a,
+  grassDark: 0x6f8f3a,
   groundBase: 0x2f4a35,
+  cliff: 0x8a7a66,
+  cliffDark: 0x6c6152,
+  moss: 0x55622f,
   road: 0xd9a45c,
   roadEdge: 0x9a8765,
   pad: 0xb08f5c,

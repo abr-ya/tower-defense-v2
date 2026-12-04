@@ -60,6 +60,7 @@ describe("createMapView", () => {
     const view = createMapView(scene, PROTOTYPE_MAP);
 
     expect(scene.children).toHaveLength(1);
+    expect(scene.children[0]?.getObjectByName("terrain-shell")).toBeDefined();
 
     view.dispose();
 
