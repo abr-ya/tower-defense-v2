@@ -3,9 +3,35 @@ import { createHudView, type HudView } from "./hudView";
 
 const INITIAL_STATUS = "Ready to start the wave.";
 
+export interface DevelopmentControls {
+  onSpawnEnemy: () => void;
+  onSpawnPair: () => void;
+  onDamage: () => void;
+}
+
+export interface DevelopmentControlEntry {
+  label: string;
+  handler: () => void;
+}
+
+export function createDevelopmentControlEntries(
+  controls?: DevelopmentControls,
+): DevelopmentControlEntry[] {
+  if (!controls) {
+    return [];
+  }
+
+  return [
+    { label: "Spawn 1", handler: controls.onSpawnEnemy },
+    { label: "Spawn 2", handler: controls.onSpawnPair },
+    { label: "Damage 25", handler: controls.onDamage },
+  ];
+}
+
 export interface HudOptions {
   store: GameStateStore;
   onStartWave: () => void;
+  developmentControls?: DevelopmentControls;
 }
 
 export interface Hud {
@@ -18,7 +44,11 @@ interface StatElements {
   value: HTMLElement;
 }
 
-export function createHud({ store, onStartWave }: HudOptions): Hud {
+export function createHud({
+  store,
+  onStartWave,
+  developmentControls,
+}: HudOptions): Hud {
   const container = document.createElement("div");
   container.className = "hud";
   container.setAttribute("role", "group");
@@ -46,8 +76,36 @@ export function createHud({ store, onStartWave }: HudOptions): Hud {
   status.setAttribute("aria-live", "polite");
   status.textContent = INITIAL_STATUS;
 
+  const devButtons: Array<{ button: HTMLButtonElement; handler: () => void }> =
+    [];
+  let devBar: HTMLDivElement | null = null;
+  const devEntries = createDevelopmentControlEntries(developmentControls);
+
+  if (devEntries.length > 0) {
+    devBar = document.createElement("div");
+    devBar.className = "hud__dev";
+    devBar.setAttribute("role", "group");
+    devBar.setAttribute("aria-label", "Development controls");
+
+    for (const { label, handler } of devEntries) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "hud__dev-button";
+      button.textContent = label;
+      button.addEventListener("click", handler);
+      devButtons.push({ button, handler });
+      devBar.append(button);
+    }
+  }
+
   bar.append(stats, startButton);
-  container.append(bar, status);
+  container.append(bar);
+
+  if (devBar) {
+    container.append(devBar);
+  }
+
+  container.append(status);
   document.body.append(container);
 
   let previousView: HudView | null = null;
@@ -85,6 +143,11 @@ export function createHud({ store, onStartWave }: HudOptions): Hud {
     dispose: () => {
       unsubscribe();
       startButton.removeEventListener("click", handleStart);
+
+      for (const { button, handler } of devButtons) {
+        button.removeEventListener("click", handler);
+      }
+
       container.remove();
     },
   };

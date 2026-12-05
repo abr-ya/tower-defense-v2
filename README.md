@@ -4,7 +4,7 @@ Browser-based 3D tower defence game built with TypeScript and Three.js. The play
 
 ## Project status
 
-Stage 1 is in progress: the prototype map, visual kit/lab, reference terrain, river bridge, castle gate, and forest/camp dressing are in place. TD-102 (enemy movement, health, and leaks) is the next item and starts the P0 core MVP.
+Stage 1 is in progress: the prototype map, forest/camp dressing, castle gate, river bridge, and the first enemy runtime with movement, health, and leaks are in place. TD-103 (tower placement on pads) is the next item.
 
 ## Development approach
 

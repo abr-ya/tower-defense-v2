@@ -17,6 +17,7 @@ export interface ViewportOptions {
 
 export interface Viewport {
   scene: Scene;
+  camera: PerspectiveCamera;
   render: () => void;
   dispose: () => void;
 }
@@ -95,5 +96,5 @@ export function createViewport(
     renderer.forceContextLoss();
   };
 
-  return { scene, render, dispose };
+  return { scene, camera, render, dispose };
 }

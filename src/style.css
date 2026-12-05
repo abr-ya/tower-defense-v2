@@ -115,6 +115,36 @@ body {
   opacity: 0.55;
 }
 
+.hud__dev {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud__dev-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid rgba(166, 184, 214, 0.4);
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.92);
+  color: #e8eef7;
+  font: inherit;
+  font-size: clamp(12px, 1.2vw, 14px);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hud__dev-button:hover {
+  background: rgba(51, 65, 85, 0.95);
+}
+
+.hud__dev-button:focus-visible {
+  outline: 2px solid #f5c85c;
+  outline-offset: 2px;
+}
+
 .hud__status {
   align-self: flex-start;
   max-width: min(520px, 100%);
