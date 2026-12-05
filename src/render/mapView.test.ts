@@ -62,6 +62,7 @@ describe("createMapView", () => {
     expect(scene.children).toHaveLength(1);
     expect(scene.children[0]?.getObjectByName("terrain-shell")).toBeDefined();
     expect(scene.children[0]?.getObjectByName("water-feature")).toBeDefined();
+    expect(scene.children[0]?.getObjectByName("castle-gate")).toBeDefined();
 
     view.dispose();
 

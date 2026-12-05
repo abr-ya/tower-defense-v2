@@ -10,6 +10,7 @@ import {
   TorusGeometry,
 } from "three";
 import type { MapDefinition, WorldPoint } from "../map/types";
+import { createCastleGate } from "./castleGate";
 import { createIslandOutline, createTerrainShell } from "./terrain";
 import { createWaterFeature } from "./water";
 import { MATERIALS, PALETTE } from "./visuals/kit";
@@ -29,7 +30,8 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
   const disposables: Array<{ dispose: () => void }> = [];
   const terrain = createTerrainShell(map);
   const water = createWaterFeature(map, createIslandOutline(map));
-  group.add(terrain.group, water.group);
+  const castleGate = createCastleGate(map);
+  group.add(terrain.group, water.group, castleGate.group);
 
   const route = map.routes[0];
 
@@ -94,6 +96,7 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
       water.update(deltaSeconds);
     },
     dispose: () => {
+      castleGate.dispose();
       water.dispose();
       terrain.dispose();
       for (const item of disposables) {
