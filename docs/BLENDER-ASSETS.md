@@ -68,14 +68,38 @@ Record for every object and variant:
 | Material / texture | |
 | Visual notes | |
 
+## Practical notes
+
+- Blender runs commands on its main thread. A long render can block follow-up MCP calls.
+- The first session hit a `look` timeout at 900×900 / 64 EEVEE samples (180 s). Use 512–640 px and 16–32 samples, and check `shading: "material"` before a final render.
+- The addon protocol can lag the server. Check `get_addon_status` and update with `uvx mcp-for-blender install-addon` before a long session.
+- Preview renders and lab checks are not part of the game build; keep lab assets out of `dist`.
+
+## Planned objects
+
+### Archer tower
+
+Reference for TD-103 and the TD-608 swap proof:
+
+- timber legs, open platform, ladder, blue conical roof, flag;
+- base radius ≤ 2.4, height 6–8, origin at the base, forward `+Z`;
+- ≤ 300 triangles, flat-shaded project palette;
+- the muzzle and aim contract must match the procedural tower before the swap.
+
 ## Object index
 
 | Object | Variants | Status | Source | Report |
 | --- | --- | --- | --- | --- |
 | Rock | base, A organic | Lab comparison | `rock_variants_source.blend` | [`rock-2026-12-05.md`](research/blender/rock-2026-12-05.md) |
-| Rock | C moss/weathering | Planned | same source | — |
+| Rock | C moss/weathering | Planned separate iteration | same source | [`rock-2026-12-05.md`](research/blender/rock-2026-12-05.md) |
 | Tree | — | Planned, procedural first | — | — |
 | Archer tower | — | TD-608 swap proof | — | — |
+
+## Research iterations
+
+- **Rock base + A** — complete in TD-600; base and A are separate GLBs with a preserved source.
+- **Rock C** — planned as a separate research iteration, not part of TD-600: duplicate A, add moss/weathering through vertex colors or a second material, export `rock_organic_moss.glb`, keep base and A unchanged, and add a new lab row. Agent-assisted estimate: 5–15 minutes; human estimate: 30–60 minutes. No new capability; the lab preview capability already covers it.
+- **Archer tower** — TD-608, with loader, fallback, muzzle, aim, scale, and footprint proof.
 
 ## Workflow checklist
 
