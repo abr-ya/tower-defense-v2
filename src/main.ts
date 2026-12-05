@@ -26,8 +26,9 @@ const hud = createHud({
 });
 
 const loop = createGameLoop({
-  // The simulation has no rules yet; later changes advance gameplay here.
-  update: () => {},
+  update: (deltaSeconds) => {
+    mapView.update(deltaSeconds);
+  },
   render: () => {
     viewport.render();
   },

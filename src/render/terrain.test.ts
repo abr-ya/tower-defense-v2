@@ -7,12 +7,20 @@ describe("createTerrainShell", () => {
   it("creates the island shell and terrain detail", () => {
     const terrain = createTerrainShell(PROTOTYPE_MAP);
 
-    expect(terrain.group.getObjectByName("terrain-top")).toBeInstanceOf(Mesh);
+    expect(
+      terrain.group.getObjectByName("terrain-top-main"),
+    ).toBeInstanceOf(Mesh);
+    expect(
+      terrain.group.getObjectByName("terrain-top-bank"),
+    ).toBeInstanceOf(Mesh);
     expect(
       terrain.group.getObjectByName("terrain-cliff-upper"),
     ).toBeInstanceOf(Mesh);
     expect(
       terrain.group.getObjectByName("terrain-cliff-lower"),
+    ).toBeInstanceOf(Mesh);
+    expect(
+      terrain.group.getObjectByName("terrain-bank-walls"),
     ).toBeInstanceOf(Mesh);
     expect(
       terrain.group.getObjectByName("terrain-patch-0"),
@@ -27,13 +35,19 @@ describe("createTerrainShell", () => {
     terrain.dispose();
   });
 
-  it("keeps the meadow top flat at ground level", () => {
+  it("keeps the meadow tops flat at ground level", () => {
     const terrain = createTerrainShell(PROTOTYPE_MAP);
-    const top = terrain.group.getObjectByName("terrain-top") as Mesh;
-    const bounds = new Box3().setFromObject(top);
+    const tops = [
+      terrain.group.getObjectByName("terrain-top-main") as Mesh,
+      terrain.group.getObjectByName("terrain-top-bank") as Mesh,
+    ];
 
-    expect(bounds.min.y).toBeCloseTo(0);
-    expect(bounds.max.y).toBeCloseTo(0);
+    for (const top of tops) {
+      const bounds = new Box3().setFromObject(top);
+
+      expect(bounds.min.y).toBeCloseTo(0);
+      expect(bounds.max.y).toBeCloseTo(0);
+    }
 
     terrain.dispose();
   });
@@ -60,7 +74,7 @@ describe("createTerrainShell", () => {
 
   it("disposes terrain resources", () => {
     const terrain = createTerrainShell(PROTOTYPE_MAP);
-    const top = terrain.group.getObjectByName("terrain-top") as Mesh;
+    const top = terrain.group.getObjectByName("terrain-top-main") as Mesh;
     const geometrySpy = vi.spyOn(top.geometry, "dispose");
 
     terrain.dispose();
