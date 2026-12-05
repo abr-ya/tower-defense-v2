@@ -84,7 +84,15 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.hud__start {
+.hud__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hud__start,
+.hud__build {
   pointer-events: auto;
   min-height: 44px;
   padding: 10px 18px;
@@ -101,18 +109,37 @@ body {
   box-shadow: 0 8px 20px rgba(20, 40, 90, 0.35);
 }
 
+.hud__build {
+  border-color: rgba(244, 197, 92, 0.55);
+  background: linear-gradient(#8a6b2f, #6b4f1f);
+  box-shadow: 0 8px 20px rgba(80, 55, 15, 0.3);
+}
+
 .hud__start:hover:not(:disabled) {
   background: linear-gradient(#3a63c4, #2a4ca3);
 }
 
-.hud__start:focus-visible {
+.hud__build:hover:not(:disabled) {
+  background: linear-gradient(#a07d38, #7d5c26);
+}
+
+.hud__start:focus-visible,
+.hud__build:focus-visible {
   outline: 2px solid #f5c85c;
   outline-offset: 2px;
 }
 
-.hud__start:disabled {
+.hud__start:disabled,
+.hud__build:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.hud__build.is-active {
+  border-color: #f5c85c;
+  box-shadow:
+    0 0 0 2px rgba(245, 200, 92, 0.3),
+    0 8px 20px rgba(80, 55, 15, 0.3);
 }
 
 .hud__dev {

@@ -31,12 +31,19 @@ export function createDevelopmentControlEntries(
 export interface HudOptions {
   store: GameStateStore;
   onStartWave: () => void;
+  onBuildTower: () => void;
+  buildCost: number;
   developmentControls?: DevelopmentControls;
 }
 
 export interface Hud {
   dispose: () => void;
   setStatus: (message: string) => void;
+  setPlacementMode: (active: boolean) => void;
+}
+
+export function formatBuildLabel(cost: number): string {
+  return `Build archer · ${cost}g`;
 }
 
 interface StatElements {
@@ -47,6 +54,8 @@ interface StatElements {
 export function createHud({
   store,
   onStartWave,
+  onBuildTower,
+  buildCost,
   developmentControls,
 }: HudOptions): Hud {
   const container = document.createElement("div");
@@ -64,6 +73,15 @@ export function createHud({
   const money = createStat("Gold", "money");
   const wave = createStat("Wave", "wave");
   stats.append(lives.container, money.container, wave.container);
+
+  const actions = document.createElement("div");
+  actions.className = "hud__actions";
+
+  const buildButton = document.createElement("button");
+  buildButton.type = "button";
+  buildButton.className = "hud__build";
+  buildButton.textContent = formatBuildLabel(buildCost);
+  buildButton.setAttribute("aria-pressed", "false");
 
   const startButton = document.createElement("button");
   startButton.type = "button";
@@ -98,7 +116,8 @@ export function createHud({
     }
   }
 
-  bar.append(stats, startButton);
+  actions.append(buildButton, startButton);
+  bar.append(stats, actions);
   container.append(bar);
 
   if (devBar) {
@@ -136,13 +155,23 @@ export function createHud({
   };
   startButton.addEventListener("click", handleStart);
 
+  const handleBuild = (): void => {
+    onBuildTower();
+  };
+  buildButton.addEventListener("click", handleBuild);
+
   return {
     setStatus: (message) => {
       status.textContent = message;
     },
+    setPlacementMode: (active) => {
+      buildButton.classList.toggle("is-active", active);
+      buildButton.setAttribute("aria-pressed", String(active));
+    },
     dispose: () => {
       unsubscribe();
       startButton.removeEventListener("click", handleStart);
+      buildButton.removeEventListener("click", handleBuild);
 
       for (const { button, handler } of devButtons) {
         button.removeEventListener("click", handler);
