@@ -77,5 +77,7 @@ This runs lint, typecheck, tests, and the production build in order; the individ
 - [`docs/SMOKE-CHECKLIST.md`](docs/SMOKE-CHECKLIST.md) — reusable stage acceptance checklist
 - [`docs/plan-visual-content.md`](docs/plan-visual-content.md) — visual content plan: visual keys, palette, footprints, prototype workflow, and upgrade paths
 - [`docs/VISUAL-ARCHITECTURE.md`](docs/VISUAL-ARCHITECTURE.md) — visual layer rules: entity and visual separation, interfaces, factories, variants, and asset conventions
+- [`docs/BLENDER-ASSETS.md`](docs/BLENDER-ASSETS.md) — Blender asset workflow, variant policy, metrics template, and object index
+- [`docs/research/blender/`](docs/research/blender/) — dated Blender research reports
 
 Repository workflow and agent rules are in [`AGENTS.md`](AGENTS.md).

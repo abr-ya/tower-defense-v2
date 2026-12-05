@@ -20,6 +20,7 @@ import { MATERIALS, PALETTE, type PaletteColor } from "./visuals/kit";
 import { createStarterVisualRegistry } from "./visuals/procedural";
 import type { VisualInstance } from "./visuals/types";
 import rockGlbUrl from "./visuals/research/rock_lowpoly.glb?url";
+import rockOrganicGlbUrl from "./visuals/research/rock_organic.glb?url";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#lab");
 const info = document.querySelector<HTMLElement>("#lab-info");
@@ -93,7 +94,7 @@ const tableBody = createInfoTable(info);
 const comparisonRows = createComparisonSection(info);
 let proceduralRock: VisualInstance | null = null;
 let proceduralRockPosition: { x: number; z: number } | null = null;
-let blenderObject: Object3D | null = null;
+const blenderObjects: Object3D[] = [];
 let disposed = false;
 
 for (const [index, key] of keys.entries()) {
@@ -128,22 +129,28 @@ if (proceduralRock && proceduralRockPosition) {
     formatSize(objectSize(proceduralRock.object)),
     "synchronous",
   );
-  loadBlenderRock(proceduralRockPosition, comparisonRows.blender);
+  loadBlenderVariant(
+    "Blender base",
+    rockGlbUrl,
+    { x: proceduralRockPosition.x, z: proceduralRockPosition.z + 6 },
+    PALETTE.spawn,
+    comparisonRows.base,
+  );
+  loadBlenderVariant(
+    "Blender A organic",
+    rockOrganicGlbUrl,
+    { x: proceduralRockPosition.x - 6, z: proceduralRockPosition.z + 6 },
+    PALETTE.warning,
+    comparisonRows.organic,
+  );
 } else {
-  setComparisonCells(
+  for (const row of [
     comparisonRows.procedural,
-    "Three.js procedural",
-    "—",
-    "—",
-    "missing",
-  );
-  setComparisonCells(
-    comparisonRows.blender,
-    "Blender GLB",
-    "—",
-    "—",
-    "no comparison anchor",
-  );
+    comparisonRows.base,
+    comparisonRows.organic,
+  ]) {
+    setComparisonCells(row, "—", "—", "—", "no comparison anchor");
+  }
 }
 
 viewport.render();
@@ -152,9 +159,12 @@ if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     disposed = true;
 
-    if (blenderObject) {
-      disposeObject(blenderObject);
-      blenderObject = null;
+    if (blenderObjects.length > 0) {
+      for (const object of blenderObjects) {
+        disposeObject(object);
+      }
+
+      blenderObjects.length = 0;
     }
 
     for (const disposable of disposables) {
@@ -199,16 +209,18 @@ function addRing(
   });
 }
 
-function loadBlenderRock(
+function loadBlenderVariant(
+  label: string,
+  url: string,
   position: { x: number; z: number },
+  ringColor: PaletteColor,
   row: HTMLTableRowElement,
 ): void {
   const loader = new GLTFLoader();
   const started = performance.now();
-  const z = position.z + 6;
 
   loader.load(
-    rockGlbUrl,
+    url,
     (gltf) => {
       if (disposed) {
         disposeObject(gltf.scene);
@@ -216,18 +228,18 @@ function loadBlenderRock(
       }
 
       const object = gltf.scene;
-      object.name = "blender-rock";
-      object.position.set(position.x, 0, z);
+      object.name = `blender-rock-${label.toLowerCase().replaceAll(" ", "-")}`;
+      object.position.set(position.x, 0, position.z);
 
       const bounds = new Box3().setFromObject(object);
       object.position.y -= bounds.min.y;
 
       labGroup.add(object);
-      blenderObject = object;
-      addRing(position.x, z, 1.2, PALETTE.spawn, 0.9);
+      blenderObjects.push(object);
+      addRing(position.x, position.z, 1.2, ringColor, 0.9);
       setComparisonCells(
         row,
-        "Blender GLB",
+        label,
         `${countTriangles(object)}`,
         formatSize(objectSize(object)),
         `${Math.round(performance.now() - started)} ms`,
@@ -240,8 +252,8 @@ function loadBlenderRock(
         return;
       }
 
-      setComparisonCells(row, "Blender GLB", "—", "—", "load failed");
-      console.error("Blender rock failed to load", error);
+      setComparisonCells(row, label, "—", "—", "load failed");
+      console.error(`Blender rock failed to load: ${label}`, error);
     },
   );
 }
@@ -292,14 +304,15 @@ function disposeObject(object: Object3D): void {
 
 function createComparisonSection(container: HTMLElement): {
   procedural: HTMLTableRowElement;
-  blender: HTMLTableRowElement;
+  base: HTMLTableRowElement;
+  organic: HTMLTableRowElement;
 } {
   const heading = document.createElement("h2");
-  heading.textContent = "Blender vs procedural rock";
+  heading.textContent = "Rock variants";
 
   const note = document.createElement("p");
   note.textContent =
-    "Gold ring: procedural prop.rock. Cyan ring: Blender GLB one grid row behind. Same grid and 1.2 footprint radius.";
+    "Gold ring: procedural prop.rock. Cyan ring: Blender base one grid row in front. Magenta ring: Blender A organic, 6 units left. Same grid and 1.2 footprint radius.";
 
   const table = document.createElement("table");
   const head = document.createElement("thead");
@@ -313,16 +326,24 @@ function createComparisonSection(container: HTMLElement): {
 
   const body = document.createElement("tbody");
   const procedural = document.createElement("tr");
-  const blender = document.createElement("tr");
+  const base = document.createElement("tr");
+  const organic = document.createElement("tr");
   setComparisonCells(procedural, "Three.js procedural", "—", "—", "—");
-  setComparisonCells(blender, "Blender GLB", "pending", "pending", "pending");
-  body.append(procedural, blender);
+  setComparisonCells(base, "Blender base", "pending", "pending", "pending");
+  setComparisonCells(
+    organic,
+    "Blender A organic",
+    "pending",
+    "pending",
+    "pending",
+  );
+  body.append(procedural, base, organic);
   table.append(head, body);
   container.append(heading, note, table);
 
   head.append(headerRow);
 
-  return { procedural, blender };
+  return { procedural, base, organic };
 }
 
 function setComparisonCells(
