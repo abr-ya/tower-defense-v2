@@ -5,7 +5,7 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-103.
+**Current focus:** TD-104.
 
 **Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (9/15) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (10/16) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -148,10 +148,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-103 — Tower placement on pads
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-101, TD-004, TD-111
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-101, TD-004, TD-111
 - **Scope:** Add one basic archer tower prototype with a reference-style wooden watchtower visual, a tower shop button, pad selection, cost deduction, occupancy checks, invalid-placement feedback, and cancel behavior.
 - **Done when:** a tower can be placed only on an empty pad with enough money; the cost is deducted exactly once; occupied pads and insufficient funds are rejected with feedback; the placed tower is visible and recognizable as the wooden watchtower.
 - **OpenSpec change:** `td-103-tower-placement`
+- **Archived:** `openspec/changes/archive/2026-12-05-td-103-tower-placement/`
 
 ### TD-104 — Tower combat, projectiles, and rewards
 
@@ -159,6 +160,14 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Scope:** Implement range checks, target selection by route progress, fire interval, projectile travel, hit damage, death removal, and a kill reward. The MVP archer can target air so later flying enemies are supported.
 - **Done when:** a tower acquires and kills an enemy; the reward is granted exactly once; projectiles are visible; a tower with no valid target stays idle; unit tests cover targeting, damage, and reward.
 - **OpenSpec change:** `td-104-tower-combat`
+
+### TD-116 — Tower placement ghost preview
+
+- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-103
+- **Scope:** After the player activates the build control, show a translucent ghost of the archer watchtower that follows the pointer and snaps to a hovered pad. Add a non-mutating placement check and use it to switch the ghost and cursor between neutral, allowed, and denied states: an empty affordable pad is allowed, an occupied or unaffordable pad is denied, and ground outside pads is neutral. Use transparency plus a colored pad ring and an allowed/not-allowed cursor rather than changing the tower's size. The ghost never mutates money or towers, is removed on placement, cancellation, or teardown, and is not raycast as a pad.
+- **Done when:** build mode shows the ghost; valid pads show the allowed state; occupied or unaffordable pads show the denied state; the pointer outside pads shows neutral; clicking a valid pad still places exactly one tower; the ghost disappears after success or cancellation; `canPlace` and ghost state are unit-tested; no console errors; the manual check is recorded.
+- **OpenSpec change:** `td-116-placement-ghost-preview`
+- **Note:** Scheduled after TD-104. UX-only follow-up; no new placement rules beyond a non-mutating `canPlace`.
 
 ### TD-105 — Wave trigger, victory, defeat, and restart
 

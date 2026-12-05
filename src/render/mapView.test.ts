@@ -73,6 +73,21 @@ describe("createMapView", () => {
     expect(scene.children).toHaveLength(0);
   });
 
+  it("exposes one pickable object per pad", () => {
+    const scene = new Scene();
+    const view = createMapView(scene, PROTOTYPE_MAP, PROTOTYPE_DECORATIONS);
+
+    expect(view.padObjects.size).toBe(PROTOTYPE_MAP.pads.length);
+
+    for (const pad of PROTOTYPE_MAP.pads) {
+      const object = view.padObjects.get(pad.id);
+      expect(object?.userData.padId).toBe(pad.id);
+      expect(object?.children.length).toBeGreaterThan(0);
+    }
+
+    view.dispose();
+  });
+
   it("advances the water animation without throwing", () => {
     const scene = new Scene();
     const view = createMapView(scene, PROTOTYPE_MAP, PROTOTYPE_DECORATIONS);

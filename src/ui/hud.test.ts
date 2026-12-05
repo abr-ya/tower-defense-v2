@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDevelopmentControlEntries } from "./hud";
+import { createDevelopmentControlEntries, formatBuildLabel } from "./hud";
+
+describe("formatBuildLabel", () => {
+  it("shows the archer cost", () => {
+    expect(formatBuildLabel(50)).toBe("Build archer · 50g");
+  });
+});
 
 describe("createDevelopmentControlEntries", () => {
   it("returns no entries when development controls are disabled", () => {

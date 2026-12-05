@@ -23,6 +23,7 @@ const ROAD_Y = 0.02;
 const ROAD_EDGE_Y = 0.01;
 
 export interface MapView {
+  padObjects: ReadonlyMap<string, Group>;
   update: (deltaSeconds: number) => void;
   dispose: () => void;
 }
@@ -69,14 +70,19 @@ export function createMapView(
 
   const padMaterial = track(MATERIALS.matte(PALETTE.pad));
   const rimMaterial = track(MATERIALS.matte(PALETTE.padRim));
+  const padObjects = new Map<string, Group>();
 
   for (const pad of map.pads) {
+    const padGroup = new Group();
+    padGroup.name = `pad-${pad.id}`;
+    padGroup.userData.padId = pad.id;
+
     const padGeometry = track(
       new CylinderGeometry(pad.radius, pad.radius, 0.12, 32),
     );
     const padMesh = new Mesh(padGeometry, padMaterial);
     padMesh.position.set(pad.position.x, 0.06, pad.position.z);
-    group.add(padMesh);
+    padGroup.add(padMesh);
 
     const rimGeometry = track(
       new TorusGeometry(pad.radius, 0.14, 8, 40),
@@ -84,7 +90,10 @@ export function createMapView(
     const rimMesh = new Mesh(rimGeometry, rimMaterial);
     rimMesh.rotation.x = Math.PI / 2;
     rimMesh.position.set(pad.position.x, 0.13, pad.position.z);
-    group.add(rimMesh);
+    padGroup.add(rimMesh);
+
+    padObjects.set(pad.id, padGroup);
+    group.add(padGroup);
   }
 
   const spawnGeometry = track(new RingGeometry(1.1, 1.5, 32));
@@ -106,6 +115,7 @@ export function createMapView(
   scene.add(group);
 
   return {
+    padObjects,
     update: (deltaSeconds) => {
       water.update(deltaSeconds);
     },

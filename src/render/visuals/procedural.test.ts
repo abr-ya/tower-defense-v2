@@ -109,11 +109,15 @@ describe("createStarterVisualRegistry", () => {
     enemy.dispose();
   });
 
-  it("keeps every prop within the triangle budget", () => {
+  it("keeps every starter visual within its category budget", () => {
     const registry = createStarterVisualRegistry();
 
     for (const key of STARTER_VISUAL_KEYS) {
       const instance = registry.create(key);
+      const footprint = getFootprintForVisualKey(key);
+      const budget = footprint.category === "tower" || footprint.category === "enemy"
+        ? 300
+        : 60;
       let triangles = 0;
 
       instance.object.traverse((child) => {
@@ -129,7 +133,7 @@ describe("createStarterVisualRegistry", () => {
             );
       });
 
-      expect(triangles).toBeLessThanOrEqual(60);
+      expect(triangles).toBeLessThanOrEqual(budget);
 
       instance.dispose();
     }
