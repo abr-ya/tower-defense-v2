@@ -10,7 +10,8 @@ import {
   TorusGeometry,
 } from "three";
 import type { MapDefinition, WorldPoint } from "../map/types";
-import { createTerrainShell } from "./terrain";
+import { createIslandOutline, createTerrainShell } from "./terrain";
+import { createWaterFeature } from "./water";
 import { MATERIALS, PALETTE } from "./visuals/kit";
 
 const ROAD_EDGE_OVERSET = 0.7;
@@ -18,6 +19,7 @@ const ROAD_Y = 0.02;
 const ROAD_EDGE_Y = 0.01;
 
 export interface MapView {
+  update: (deltaSeconds: number) => void;
   dispose: () => void;
 }
 
@@ -26,7 +28,8 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
   group.name = `map-${map.id}`;
   const disposables: Array<{ dispose: () => void }> = [];
   const terrain = createTerrainShell(map);
-  group.add(terrain.group);
+  const water = createWaterFeature(map, createIslandOutline(map));
+  group.add(terrain.group, water.group);
 
   const route = map.routes[0];
 
@@ -87,7 +90,11 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
   scene.add(group);
 
   return {
+    update: (deltaSeconds) => {
+      water.update(deltaSeconds);
+    },
     dispose: () => {
+      water.dispose();
       terrain.dispose();
       for (const item of disposables) {
         item.dispose();

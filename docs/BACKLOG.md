@@ -5,7 +5,7 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-113.
+**Current focus:** TD-114.
 
 **Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (5/15) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (6/15) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -113,10 +113,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-113 — Water and stone bridge
 
-- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-108, TD-112
+- **Status:** DONE · **Priority:** P1 · **Depends on:** TD-108, TD-112
 - **Scope:** Add the river, waterfall, and stone bridge from the reference slice, aligned with the route crossing. Water and bridge are visual only: no gameplay rules, collision, pathing changes, or second road. Keep the road and pads readable and unobstructed.
 - **Done when:** the river and bridge align with the route; the waterfall is readable; the bridge does not hide the road or pads; no simulation changes; the manual check is recorded.
 - **OpenSpec change:** `td-113-water-bridge`
+- **Archived:** `openspec/changes/archive/2026-12-05-td-113-water-bridge/`
 - **Note:** Second slice of the split reference-dressing work.
 
 ### TD-114 — Castle gate

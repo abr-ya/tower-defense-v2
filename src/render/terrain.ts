@@ -13,6 +13,12 @@ import {
   ShapeGeometry,
 } from "three";
 import type { MapDefinition, WorldPoint } from "../map/types";
+import {
+  RIVER,
+  createRiverCut,
+  distanceToRiver,
+  type RiverCut,
+} from "./water";
 import { MATERIALS, PALETTE } from "./visuals/kit";
 
 const ISLAND_MARGIN = 1.5;
@@ -61,26 +67,40 @@ export function createTerrainShell(map: MapDefinition): TerrainView {
   group.name = "terrain-shell";
   const disposables: Disposable[] = [];
   const outline = createIslandOutline(map);
+  const cut = createRiverCut(outline);
 
   const topMaterial = MATERIALS.matte(PALETTE.grass);
-  const topGeometry = createIslandTopGeometry(outline);
-  disposables.push(topGeometry, topMaterial);
+  disposables.push(topMaterial);
 
-  const top = new Mesh(topGeometry, topMaterial);
-  top.name = "terrain-top";
-  group.add(top);
+  const tops = cut
+    ? [
+        { points: cut.main, name: "terrain-top-main" },
+        { points: cut.bank, name: "terrain-top-bank" },
+      ]
+    : [{ points: outline, name: "terrain-top" }];
+
+  for (const top of tops) {
+    const geometry = createIslandTopGeometry(top.points);
+    disposables.push(geometry);
+    const mesh = new Mesh(geometry, topMaterial);
+    mesh.name = top.name;
+    group.add(mesh);
+  }
 
   const upperCliffMaterial = MATERIALS.flat(PALETTE.cliff);
   upperCliffMaterial.side = DoubleSide;
   const lowerCliffMaterial = MATERIALS.flat(PALETTE.cliffDark);
   lowerCliffMaterial.side = DoubleSide;
+  const outerSegments = cut
+    ? collectOuterSegments(cut)
+    : polygonSegments(outline);
   const upperCliffGeometry = buildCliffSkirtGeometry(
-    outline,
+    outerSegments,
     0,
     -CLIFF_UPPER_DEPTH,
   );
   const lowerCliffGeometry = buildCliffSkirtGeometry(
-    outline,
+    outerSegments,
     -CLIFF_UPPER_DEPTH,
     -CLIFF_DEPTH,
   );
@@ -96,6 +116,20 @@ export function createTerrainShell(map: MapDefinition): TerrainView {
   const lowerCliff = new Mesh(lowerCliffGeometry, lowerCliffMaterial);
   lowerCliff.name = "terrain-cliff-lower";
   group.add(upperCliff, lowerCliff);
+
+  if (cut) {
+    const bankMaterial = MATERIALS.flat(PALETTE.cliffDark);
+    bankMaterial.side = DoubleSide;
+    const bankGeometry = buildCliffSkirtGeometry(
+      [cut.mainBankEdge, cut.bankBankEdge],
+      0,
+      RIVER.waterY,
+    );
+    disposables.push(bankMaterial, bankGeometry);
+    const bankWalls = new Mesh(bankGeometry, bankMaterial);
+    bankWalls.name = "terrain-bank-walls";
+    group.add(bankWalls);
+  }
 
   addGroundPatches(group, disposables);
   addTerraces(group, disposables);
@@ -155,21 +189,15 @@ function createIslandTopGeometry(outline: readonly WorldPoint[]): BufferGeometry
 }
 
 function buildCliffSkirtGeometry(
-  outline: readonly WorldPoint[],
+  segments: ReadonlyArray<{ start: WorldPoint; end: WorldPoint }>,
   topY: number,
   bottomY: number,
 ): BufferGeometry {
   const positions: number[] = [];
   const indices: number[] = [];
 
-  for (let index = 0; index < outline.length; index += 1) {
-    const start = outline[index];
-    const end = outline[(index + 1) % outline.length];
-
-    if (!start || !end) {
-      continue;
-    }
-
+  for (const segment of segments) {
+    const { start, end } = segment;
     const base = positions.length / 3;
     positions.push(
       start.x,
@@ -196,6 +224,52 @@ function buildCliffSkirtGeometry(
   return geometry;
 }
 
+function collectOuterSegments(
+  cut: RiverCut,
+): Array<{ start: WorldPoint; end: WorldPoint }> {
+  return [
+    ...polygonSegments(cut.main).filter(
+      (segment) => !isSameSegment(segment, cut.mainBankEdge),
+    ),
+    ...polygonSegments(cut.bank).filter(
+      (segment) => !isSameSegment(segment, cut.bankBankEdge),
+    ),
+  ];
+}
+
+function polygonSegments(
+  points: readonly WorldPoint[],
+): Array<{ start: WorldPoint; end: WorldPoint }> {
+  const segments: Array<{ start: WorldPoint; end: WorldPoint }> = [];
+
+  for (let index = 0; index < points.length; index += 1) {
+    const start = points[index];
+    const end = points[(index + 1) % points.length];
+
+    if (start && end) {
+      segments.push({ start, end });
+    }
+  }
+
+  return segments;
+}
+
+function isSameSegment(
+  segment: { start: WorldPoint; end: WorldPoint },
+  edge: { start: WorldPoint; end: WorldPoint },
+): boolean {
+  const direct =
+    samePoint(segment.start, edge.start) && samePoint(segment.end, edge.end);
+  const reversed =
+    samePoint(segment.start, edge.end) && samePoint(segment.end, edge.start);
+
+  return direct || reversed;
+}
+
+function samePoint(a: WorldPoint, b: WorldPoint): boolean {
+  return Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.z - b.z) < 1e-6;
+}
+
 function addGroundPatches(
   group: Group,
   disposables: Disposable[],
@@ -210,6 +284,13 @@ function addGroundPatches(
   disposables.push(patchGeometry, ...Object.values(materials));
 
   GROUND_PATCHES.forEach((patch, index) => {
+    const clearance =
+      RIVER.width / 2 + Math.max(patch.sx, patch.sz) + 0.4;
+
+    if (distanceToRiver({ x: patch.x, z: patch.z }) < clearance) {
+      return;
+    }
+
     const mesh = new Mesh(patchGeometry, materials[patch.color]);
     mesh.name = `terrain-patch-${index}`;
     mesh.position.set(patch.x, PATCH_Y, patch.z);
@@ -303,7 +384,11 @@ function createRockTransforms(outline: readonly WorldPoint[]): RockTransform[] {
     }
   }
 
-  return transforms;
+  return transforms.filter(
+    (transform) =>
+      distanceToRiver({ x: transform.x, z: transform.z }) >
+      RIVER.width / 2 + 1.2,
+  );
 }
 
 function hash01(seed: number): number {

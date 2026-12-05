@@ -19,6 +19,11 @@ export const PALETTE = {
   spawn: 0x4fb6d8,
   goal: 0xe0b23f,
   warning: 0xff2bd6,
+  water: 0x4fb6d8,
+  waterLight: 0x66d6e8,
+  waterDeep: 0x2a6fa8,
+  foam: 0xe4faff,
+  plank: 0xc77b30,
 } as const;
 
 export type PaletteColor = (typeof PALETTE)[keyof typeof PALETTE];

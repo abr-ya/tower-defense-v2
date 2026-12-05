@@ -61,9 +61,21 @@ describe("createMapView", () => {
 
     expect(scene.children).toHaveLength(1);
     expect(scene.children[0]?.getObjectByName("terrain-shell")).toBeDefined();
+    expect(scene.children[0]?.getObjectByName("water-feature")).toBeDefined();
 
     view.dispose();
 
     expect(scene.children).toHaveLength(0);
+  });
+
+  it("advances the water animation without throwing", () => {
+    const scene = new Scene();
+    const view = createMapView(scene, PROTOTYPE_MAP);
+
+    expect(() => {
+      view.update(0.016);
+    }).not.toThrow();
+
+    view.dispose();
   });
 });
