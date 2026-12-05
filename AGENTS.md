@@ -5,8 +5,8 @@ Read `docs/PROJECT.md`, `docs/ARCHITECTURE.md`, and `docs/BACKLOG.md` before pro
 ## Language and naming
 
 - Write repository artifacts in English, including OpenSpec documents, documentation, code comments, and UI text, unless the user explicitly requests another language. Conversation may use Russian.
-- Backlog items use `TD-<number>` identifiers. Name branches `<type>-<number>-<short-kebab-slug>`, for example `feature-101-single-road-map`.
-- Name OpenSpec changes after the backlog item, for example `td-101-single-road-map`.
+- Backlog items use `TD-<number>` identifiers. Items in a dedicated parallel track use the track's own prefix, for example the Blender asset lab uses `BL-<number>`. Name branches `<type>-<number>-<short-kebab-slug>`, for example `feature-101-single-road-map` or `feature-bl-001-tent-spike`.
+- Name OpenSpec changes after the backlog item, for example `td-101-single-road-map` or `bl-001-tent-spike`.
 - Use conventional commit messages with a scope, for example `feat(map): Add single-road waypoint layout` and `docs(openspec): Archive td-101 single-road map`.
 
 ## Delivery workflow

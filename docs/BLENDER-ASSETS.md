@@ -118,3 +118,4 @@ Reference for TD-103 and the TD-608 swap proof:
 - TD-600: Blender rock spike and lab preview.
 - TD-608: GLB asset pipeline and swapability proof.
 - TD-606: final art and environment polish.
+- BL-001..BL-003: parallel asset lab track for the camp props (tent, cart, ruin), defined in `docs/BACKLOG.md`.
