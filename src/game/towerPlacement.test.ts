@@ -113,3 +113,41 @@ describe("createTowerPlacement", () => {
     }
   });
 });
+
+describe("TowerPlacement.canPlace", () => {
+  it("returns null for an empty affordable pad without adding a tower", () => {
+    const placement = createTowerPlacement();
+
+    expect(placement.canPlace(PAD_A, ARCHER_TOWER, 100)).toBeNull();
+    expect(placement.getTowers()).toHaveLength(0);
+  });
+
+  it("reports an occupied pad", () => {
+    const placement = createTowerPlacement();
+    placement.place(PAD_A, ARCHER_TOWER, 100);
+
+    expect(placement.canPlace(PAD_A, ARCHER_TOWER, 100)).toBe("occupied");
+    expect(placement.getTowers()).toHaveLength(1);
+  });
+
+  it("reports insufficient funds", () => {
+    const placement = createTowerPlacement();
+
+    expect(
+      placement.canPlace(PAD_A, ARCHER_TOWER, ARCHER_TOWER.cost - 1),
+    ).toBe("insufficient-funds");
+    expect(placement.getTowers()).toHaveLength(0);
+  });
+
+  it("does not mutate money or towers while checking", () => {
+    const placement = createTowerPlacement();
+
+    placement.canPlace(PAD_A, ARCHER_TOWER, 100);
+
+    expect(placement.getTowers()).toHaveLength(0);
+    expect(placement.place(PAD_A, ARCHER_TOWER, 100)).toMatchObject({
+      ok: true,
+      cost: ARCHER_TOWER.cost,
+    });
+  });
+});

@@ -16,6 +16,11 @@ export type PlacementResult =
 
 export interface TowerPlacement {
   getTowers: () => readonly Tower[];
+  canPlace: (
+    pad: TowerPad,
+    definition: TowerDefinition,
+    money: number,
+  ) => PlacementFailure | null;
   place: (
     pad: TowerPad,
     definition: TowerDefinition,
@@ -28,15 +33,30 @@ export function createTowerPlacement(): TowerPlacement {
   const towers: Tower[] = [];
   let nextId = 1;
 
+  const canPlace = (
+    pad: TowerPad,
+    definition: TowerDefinition,
+    money: number,
+  ): PlacementFailure | null => {
+    if (towers.some((tower) => tower.padId === pad.id)) {
+      return "occupied";
+    }
+
+    if (!Number.isFinite(money) || money < definition.cost) {
+      return "insufficient-funds";
+    }
+
+    return null;
+  };
+
   return {
     getTowers: () => towers,
+    canPlace,
     place: (pad, definition, money) => {
-      if (towers.some((tower) => tower.padId === pad.id)) {
-        return { ok: false, reason: "occupied" };
-      }
+      const failure = canPlace(pad, definition, money);
 
-      if (!Number.isFinite(money) || money < definition.cost) {
-        return { ok: false, reason: "insufficient-funds" };
+      if (failure) {
+        return { ok: false, reason: failure };
       }
 
       const tower: Tower = {
