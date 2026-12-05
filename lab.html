@@ -38,15 +38,53 @@
         width: min(560px, calc(100vw - 32px));
         max-height: calc(100vh - 32px);
         overflow: auto;
-        padding: 16px;
+        padding: 46px 16px 16px;
         border: 1px solid #334155;
         border-radius: 12px;
         background: rgba(8, 15, 28, 0.92);
       }
 
+      #lab-info.collapsed {
+        width: auto;
+        max-height: none;
+        overflow: visible;
+        padding: 8px;
+      }
+
+      #lab-info.collapsed > :not(#lab-toggle) {
+        display: none;
+      }
+
+      #lab-toggle {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 6px 10px;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        background: #1e293b;
+        color: #e8eef7;
+        font: inherit;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      #lab-info.collapsed #lab-toggle {
+        position: static;
+      }
+
+      #lab-toggle:hover {
+        background: #334155;
+      }
+
       h1 {
         margin: 0 0 8px;
         font-size: 18px;
+      }
+
+      h2 {
+        margin: 16px 0 6px;
+        font-size: 14px;
       }
 
       p {
@@ -77,7 +115,16 @@
   </head>
   <body>
     <canvas id="lab" aria-label="Visual lab canvas"></canvas>
-    <aside id="lab-info"></aside>
+    <aside id="lab-info">
+      <button
+        id="lab-toggle"
+        type="button"
+        aria-expanded="true"
+        aria-controls="lab-info"
+      >
+        Hide info
+      </button>
+    </aside>
     <script type="module" src="/src/render/lab.ts"></script>
   </body>
 </html>

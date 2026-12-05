@@ -1,20 +1,26 @@
 import {
+  Box3,
   CylinderGeometry,
   DoubleSide,
   GridHelper,
   Group,
   Mesh,
+  Object3D,
   RingGeometry,
   SphereGeometry,
+  Vector3,
 } from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createViewport } from "./viewport";
 import {
   getFootprintForVisualKey,
   type VisualFootprint,
 } from "./visuals/footprints";
-import { MATERIALS, PALETTE } from "./visuals/kit";
+import { MATERIALS, PALETTE, type PaletteColor } from "./visuals/kit";
 import { createStarterVisualRegistry } from "./visuals/procedural";
 import type { VisualInstance } from "./visuals/types";
+import rockGlbUrl from "./visuals/research/rock_lowpoly.glb?url";
+import rockOrganicGlbUrl from "./visuals/research/rock_organic.glb?url";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#lab");
 const info = document.querySelector<HTMLElement>("#lab-info");
@@ -26,6 +32,18 @@ if (!canvas) {
 if (!info) {
   throw new Error("Lab info panel not found");
 }
+
+const toggle = document.querySelector<HTMLButtonElement>("#lab-toggle");
+
+if (!toggle) {
+  throw new Error("Lab info toggle not found");
+}
+
+toggle.addEventListener("click", () => {
+  const collapsed = info.classList.toggle("collapsed");
+  toggle.textContent = collapsed ? "Show info" : "Hide info";
+  toggle.setAttribute("aria-expanded", String(!collapsed));
+});
 
 const viewport = createViewport(canvas);
 const registry = createStarterVisualRegistry();
@@ -73,6 +91,11 @@ const columns = Math.max(1, Math.ceil(Math.sqrt(keys.length)));
 const rows = Math.ceil(keys.length / columns);
 const spacing = 6;
 const tableBody = createInfoTable(info);
+const comparisonRows = createComparisonSection(info);
+let proceduralRock: VisualInstance | null = null;
+let proceduralRockPosition: { x: number; z: number } | null = null;
+const blenderObjects: Object3D[] = [];
+let disposed = false;
 
 for (const [index, key] of keys.entries()) {
   const footprint = getFootprintForVisualKey(key);
@@ -87,35 +110,63 @@ for (const [index, key] of keys.entries()) {
   labGroup.add(visual.object);
   visuals.push(visual);
 
-  const radius = footprint.radius ?? (footprint.width ?? 2) / 2;
-  const ringGeometry = new RingGeometry(
-    Math.max(0.02, radius - 0.06),
-    radius + 0.06,
-    64,
-  );
-  const ringMaterial = MATERIALS.unlit(PALETTE.goal);
-  ringMaterial.side = DoubleSide;
-  ringMaterial.transparent = true;
-  ringMaterial.opacity = 0.85;
+  if (key === "prop.rock") {
+    proceduralRock = visual;
+    proceduralRockPosition = { x, z };
+  }
 
-  const ring = new Mesh(ringGeometry, ringMaterial);
-  ring.rotation.x = -Math.PI / 2;
-  ring.position.set(x, 0.03, z);
-  labGroup.add(ring);
-  disposables.push({
-    dispose: () => {
-      ringGeometry.dispose();
-      ringMaterial.dispose();
-    },
-  });
+  const radius = footprint.radius ?? (footprint.width ?? 2) / 2;
+  addRing(x, z, radius, PALETTE.goal, 0.85);
 
   addInfoRow(tableBody, key, footprint);
+}
+
+if (proceduralRock && proceduralRockPosition) {
+  setComparisonCells(
+    comparisonRows.procedural,
+    "Three.js procedural",
+    `${countTriangles(proceduralRock.object)}`,
+    formatSize(objectSize(proceduralRock.object)),
+    "synchronous",
+  );
+  loadBlenderVariant(
+    "Blender base",
+    rockGlbUrl,
+    { x: proceduralRockPosition.x, z: proceduralRockPosition.z + 6 },
+    PALETTE.spawn,
+    comparisonRows.base,
+  );
+  loadBlenderVariant(
+    "Blender A organic",
+    rockOrganicGlbUrl,
+    { x: proceduralRockPosition.x - 6, z: proceduralRockPosition.z + 6 },
+    PALETTE.warning,
+    comparisonRows.organic,
+  );
+} else {
+  for (const row of [
+    comparisonRows.procedural,
+    comparisonRows.base,
+    comparisonRows.organic,
+  ]) {
+    setComparisonCells(row, "—", "—", "—", "no comparison anchor");
+  }
 }
 
 viewport.render();
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
+    disposed = true;
+
+    if (blenderObjects.length > 0) {
+      for (const object of blenderObjects) {
+        disposeObject(object);
+      }
+
+      blenderObjects.length = 0;
+    }
+
     for (const disposable of disposables) {
       disposable.dispose();
     }
@@ -127,6 +178,185 @@ if (import.meta.hot) {
     viewport.scene.remove(labGroup);
     viewport.dispose();
   });
+}
+
+function addRing(
+  x: number,
+  z: number,
+  radius: number,
+  color: PaletteColor,
+  opacity: number,
+): void {
+  const ringGeometry = new RingGeometry(
+    Math.max(0.02, radius - 0.06),
+    radius + 0.06,
+    64,
+  );
+  const ringMaterial = MATERIALS.unlit(color);
+  ringMaterial.side = DoubleSide;
+  ringMaterial.transparent = true;
+  ringMaterial.opacity = opacity;
+
+  const ring = new Mesh(ringGeometry, ringMaterial);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(x, 0.03, z);
+  labGroup.add(ring);
+  disposables.push({
+    dispose: () => {
+      ringGeometry.dispose();
+      ringMaterial.dispose();
+    },
+  });
+}
+
+function loadBlenderVariant(
+  label: string,
+  url: string,
+  position: { x: number; z: number },
+  ringColor: PaletteColor,
+  row: HTMLTableRowElement,
+): void {
+  const loader = new GLTFLoader();
+  const started = performance.now();
+
+  loader.load(
+    url,
+    (gltf) => {
+      if (disposed) {
+        disposeObject(gltf.scene);
+        return;
+      }
+
+      const object = gltf.scene;
+      object.name = `blender-rock-${label.toLowerCase().replaceAll(" ", "-")}`;
+      object.position.set(position.x, 0, position.z);
+
+      const bounds = new Box3().setFromObject(object);
+      object.position.y -= bounds.min.y;
+
+      labGroup.add(object);
+      blenderObjects.push(object);
+      addRing(position.x, position.z, 1.2, ringColor, 0.9);
+      setComparisonCells(
+        row,
+        label,
+        `${countTriangles(object)}`,
+        formatSize(objectSize(object)),
+        `${Math.round(performance.now() - started)} ms`,
+      );
+      viewport.render();
+    },
+    undefined,
+    (error) => {
+      if (disposed) {
+        return;
+      }
+
+      setComparisonCells(row, label, "—", "—", "load failed");
+      console.error(`Blender rock failed to load: ${label}`, error);
+    },
+  );
+}
+
+function countTriangles(object: Object3D): number {
+  let total = 0;
+
+  object.traverse((child) => {
+    if (child instanceof Mesh) {
+      const geometry = child.geometry;
+      const index = geometry.getIndex();
+      const count = index
+        ? index.count
+        : (geometry.getAttribute("position")?.count ?? 0);
+
+      total += Math.floor(count / 3);
+    }
+  });
+
+  return total;
+}
+
+function objectSize(object: Object3D): Vector3 {
+  return new Box3().setFromObject(object).getSize(new Vector3());
+}
+
+function formatSize(size: Vector3): string {
+  return `${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)}`;
+}
+
+function disposeObject(object: Object3D): void {
+  object.traverse((child) => {
+    if (!(child instanceof Mesh)) {
+      return;
+    }
+
+    child.geometry.dispose();
+    const materials = Array.isArray(child.material)
+      ? child.material
+      : [child.material];
+
+    for (const material of materials) {
+      material.dispose();
+    }
+  });
+  object.removeFromParent();
+}
+
+function createComparisonSection(container: HTMLElement): {
+  procedural: HTMLTableRowElement;
+  base: HTMLTableRowElement;
+  organic: HTMLTableRowElement;
+} {
+  const heading = document.createElement("h2");
+  heading.textContent = "Rock variants";
+
+  const note = document.createElement("p");
+  note.textContent =
+    "Gold ring: procedural prop.rock. Cyan ring: Blender base one grid row in front. Magenta ring: Blender A organic, 6 units left. Same grid and 1.2 footprint radius.";
+
+  const table = document.createElement("table");
+  const head = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+
+  for (const label of ["Source", "Triangles", "Size (X × Y × Z)", "Load"]) {
+    const cell = document.createElement("th");
+    cell.textContent = label;
+    headerRow.append(cell);
+  }
+
+  const body = document.createElement("tbody");
+  const procedural = document.createElement("tr");
+  const base = document.createElement("tr");
+  const organic = document.createElement("tr");
+  setComparisonCells(procedural, "Three.js procedural", "—", "—", "—");
+  setComparisonCells(base, "Blender base", "pending", "pending", "pending");
+  setComparisonCells(
+    organic,
+    "Blender A organic",
+    "pending",
+    "pending",
+    "pending",
+  );
+  body.append(procedural, base, organic);
+  table.append(head, body);
+  container.append(heading, note, table);
+
+  head.append(headerRow);
+
+  return { procedural, base, organic };
+}
+
+function setComparisonCells(
+  row: HTMLTableRowElement,
+  ...values: string[]
+): void {
+  row.replaceChildren(
+    ...values.map((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      return cell;
+    }),
+  );
 }
 
 function createInfoTable(container: HTMLElement): HTMLTableSectionElement {
