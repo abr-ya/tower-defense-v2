@@ -21,6 +21,53 @@ import { createStarterVisualRegistry } from "./visuals/procedural";
 import type { VisualInstance } from "./visuals/types";
 import rockGlbUrl from "./visuals/research/rock_lowpoly.glb?url";
 import rockOrganicGlbUrl from "./visuals/research/rock_organic.glb?url";
+import tentGlbUrl from "./visuals/research/tent_base.glb?url";
+
+interface ResearchVariant {
+  label: string;
+  url: string;
+  position: { x: number; z: number };
+  ringColor: PaletteColor;
+}
+
+interface ResearchObject {
+  key: string;
+  name: string;
+  variants: readonly ResearchVariant[];
+}
+
+const RESEARCH_OBJECTS: readonly ResearchObject[] = [
+  {
+    key: "prop.rock",
+    name: "Rock",
+    variants: [
+      {
+        label: "Blender base",
+        url: rockGlbUrl,
+        position: { x: 3, z: 6 },
+        ringColor: PALETTE.spawn,
+      },
+      {
+        label: "Blender A organic",
+        url: rockOrganicGlbUrl,
+        position: { x: -3, z: 6 },
+        ringColor: PALETTE.warning,
+      },
+    ],
+  },
+  {
+    key: "prop.tent",
+    name: "Tent",
+    variants: [
+      {
+        label: "Blender base",
+        url: tentGlbUrl,
+        position: { x: 3, z: -6 },
+        ringColor: PALETTE.flame,
+      },
+    ],
+  },
+];
 
 const canvas = document.querySelector<HTMLCanvasElement>("#lab");
 const info = document.querySelector<HTMLElement>("#lab-info");
@@ -92,8 +139,8 @@ const columns = Math.max(1, Math.ceil(Math.sqrt(keys.length)));
 const rows = Math.ceil(keys.length / columns);
 const spacing = 6;
 const tableBody = createInfoTable(info);
-const comparisonRows = createComparisonSection(info);
-let proceduralRock: VisualInstance | null = null;
+const researchRows = createResearchSection(info, RESEARCH_OBJECTS);
+const visualsByKey = new Map<string, VisualInstance>();
 const blenderObjects: Object3D[] = [];
 let disposed = false;
 
@@ -109,10 +156,7 @@ for (const [index, key] of keys.entries()) {
   visual.object.position.z = z;
   labGroup.add(visual.object);
   visuals.push(visual);
-
-  if (key === "prop.rock") {
-    proceduralRock = visual;
-  }
+  visualsByKey.set(key, visual);
 
   const radius = footprint.radius ?? (footprint.width ?? 2) / 2;
   addRing(x, z, radius, PALETTE.goal, 0.85);
@@ -120,35 +164,47 @@ for (const [index, key] of keys.entries()) {
   addInfoRow(tableBody, key, footprint);
 }
 
-if (proceduralRock) {
+for (const research of RESEARCH_OBJECTS) {
+  const procedural = visualsByKey.get(research.key);
+  const proceduralRow = researchRows.get(`${research.key}:procedural`);
+
+  if (!proceduralRow) {
+    continue;
+  }
+
+  if (!procedural) {
+    setComparisonCells(
+      proceduralRow,
+      `${research.name} — Three.js procedural`,
+      "—",
+      "—",
+      "missing procedural key",
+    );
+    continue;
+  }
+
   setComparisonCells(
-    comparisonRows.procedural,
-    "Three.js procedural",
-    `${countTriangles(proceduralRock.object)}`,
-    formatSize(objectSize(proceduralRock.object)),
+    proceduralRow,
+    `${research.name} — Three.js procedural`,
+    `${countTriangles(procedural.object)}`,
+    formatSize(objectSize(procedural.object)),
     "synchronous",
   );
-  loadBlenderVariant(
-    "Blender base",
-    rockGlbUrl,
-    { x: 3, z: 6 },
-    PALETTE.spawn,
-    comparisonRows.base,
-  );
-  loadBlenderVariant(
-    "Blender A organic",
-    rockOrganicGlbUrl,
-    { x: -3, z: 6 },
-    PALETTE.warning,
-    comparisonRows.organic,
-  );
-} else {
-  for (const row of [
-    comparisonRows.procedural,
-    comparisonRows.base,
-    comparisonRows.organic,
-  ]) {
-    setComparisonCells(row, "—", "—", "—", "no comparison anchor");
+
+  for (const variant of research.variants) {
+    const row = researchRows.get(`${research.key}:${variant.label}`);
+
+    if (!row) {
+      continue;
+    }
+
+    loadBlenderVariant(
+      `${research.name} — ${variant.label}`,
+      variant.url,
+      variant.position,
+      variant.ringColor,
+      row,
+    );
   }
 }
 
@@ -227,7 +283,7 @@ function loadBlenderVariant(
       }
 
       const object = gltf.scene;
-      object.name = `blender-rock-${label.toLowerCase().replaceAll(" ", "-")}`;
+      object.name = `blender-${label.toLowerCase().replaceAll(" ", "-")}`;
       object.position.set(position.x, 0, position.z);
 
       const bounds = new Box3().setFromObject(object);
@@ -252,7 +308,7 @@ function loadBlenderVariant(
       }
 
       setComparisonCells(row, label, "—", "—", "load failed");
-      console.error(`Blender rock failed to load: ${label}`, error);
+      console.error(`Blender research object failed to load: ${label}`, error);
     },
   );
 }
@@ -301,17 +357,16 @@ function disposeObject(object: Object3D): void {
   object.removeFromParent();
 }
 
-function createComparisonSection(container: HTMLElement): {
-  procedural: HTMLTableRowElement;
-  base: HTMLTableRowElement;
-  organic: HTMLTableRowElement;
-} {
+function createResearchSection(
+  container: HTMLElement,
+  objects: readonly ResearchObject[],
+): Map<string, HTMLTableRowElement> {
   const heading = document.createElement("h2");
-  heading.textContent = "Rock variants";
+  heading.textContent = "Research objects";
 
   const note = document.createElement("p");
   note.textContent =
-    "Gold ring: procedural prop.rock. Cyan ring: Blender base at the front-right. Magenta ring: Blender A organic at the front-left. Same grid and 1.2 footprint radius.";
+    "Gold rings: procedural registry props. Coloured rings: Blender research GLBs. Rock: cyan base at the front-right, magenta A at the front-left. Tent: orange base beside the procedural tent. Collapse the panel to inspect the right side.";
 
   const table = document.createElement("table");
   const head = document.createElement("thead");
@@ -324,25 +379,39 @@ function createComparisonSection(container: HTMLElement): {
   }
 
   const body = document.createElement("tbody");
-  const procedural = document.createElement("tr");
-  const base = document.createElement("tr");
-  const organic = document.createElement("tr");
-  setComparisonCells(procedural, "Three.js procedural", "—", "—", "—");
-  setComparisonCells(base, "Blender base", "pending", "pending", "pending");
-  setComparisonCells(
-    organic,
-    "Blender A organic",
-    "pending",
-    "pending",
-    "pending",
-  );
-  body.append(procedural, base, organic);
+  const rows = new Map<string, HTMLTableRowElement>();
+
+  for (const object of objects) {
+    const procedural = document.createElement("tr");
+    setComparisonCells(
+      procedural,
+      `${object.name} — Three.js procedural`,
+      "—",
+      "—",
+      "—",
+    );
+    rows.set(`${object.key}:procedural`, procedural);
+    body.append(procedural);
+
+    for (const variant of object.variants) {
+      const row = document.createElement("tr");
+      setComparisonCells(
+        row,
+        `${object.name} — ${variant.label}`,
+        "pending",
+        "pending",
+        "pending",
+      );
+      rows.set(`${object.key}:${variant.label}`, row);
+      body.append(row);
+    }
+  }
+
   table.append(head, body);
   container.append(heading, note, table);
-
   head.append(headerRow);
 
-  return { procedural, base, organic };
+  return rows;
 }
 
 function setComparisonCells(

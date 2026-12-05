@@ -21,6 +21,8 @@ src/render/visuals/research/
   rock_lowpoly.glb          base research asset
   rock_organic.glb          variant A
   rock_variants_source.blend
+  tent_base.glb             BL-001 base research asset
+  tent_variants_source.blend
 ```
 
 Rules:
@@ -45,7 +47,27 @@ Rules:
 - Apply rotation and scale before export.
 - Origin at the base center, base at `y = 0`, forward `+Z`.
 - Flat shading for the current low-poly style.
-- Keep the documented footprint: rock radius 1.1–1.2, height 1.35; tree height 5–9; tower radius 2.4.
+- Keep the documented footprint: rock radius 1.1–1.2, height 1.35; prop radius 1.2, height 2.0; tree height 5–9; tower radius 2.4.
+
+## Prop asset conventions
+
+These are the shared rules for BL-001 and later camp prop spikes:
+
+- Object names: `tent_base`, later `cart_base`, `ruin_base`; source files keep the chain: `tent_variants_source.blend`.
+- Generic prop footprint: origin at the base center, base at `y = 0`, forward `+Z`, extents within radius 1.2 and height 2.0.
+- Bounds are measured from the imported `Box3`; ground stakes and poles must stay inside the radius ring even when the cloth is narrower.
+- Shared prop tones: canvas `#C9B79A`, canvas shade `#8A4A3A`, wood `#7A4A2C`, stakes `#5A3620`.
+- Triangle budgets: procedural props ≤ 60; research GLB props 100–200.
+- Every base GLB is immutable and gets a lab row with a footprint ring and metrics.
+- Every spike records a dated report under `docs/research/blender/`.
+
+## Session safety
+
+- Save and export the GLB before any optional preview render.
+- Treat the Three.js lab as the primary visual preview; avoid long `look` renders for research assets.
+- If a preview is unavoidable: 512–640 px, 16–32 samples, `shading: "material"`, and make it the last MCP step.
+- One short operation per MCP call: model, print metrics, export, save. Do not combine export and render.
+- Check the addon status before a session. If Blender stops responding for more than two minutes, keep the saved `.blend`, restart Blender, and restart the MCP server; do not wait on a stuck render.
 
 ## Lab-only vs shipping
 
@@ -92,13 +114,23 @@ Reference for TD-103 and the TD-608 swap proof:
 | --- | --- | --- | --- | --- |
 | Rock | base, A organic | Lab comparison | `rock_variants_source.blend` | [`rock-2026-12-05.md`](research/blender/rock-2026-12-05.md) |
 | Rock | C moss/weathering | Planned separate iteration | same source | [`rock-2026-12-05.md`](research/blender/rock-2026-12-05.md) |
+| Tent | base | Lab comparison | `tent_variants_source.blend` | [`tent-2026-12-05.md`](research/blender/tent-2026-12-05.md) |
 | Tree | — | Planned, procedural first | — | — |
 | Archer tower | — | TD-608 swap proof | — | — |
+
+## Latest metrics
+
+| Object | Variant | Triangles | GLB | Bounds (X × Y × Z) | Lab load | Report |
+| --- | --- | --- | --- | --- | --- | --- |
+| Rock | base | 20 | 3.2 KB | 1.88 × 1.35 × 1.80 | 90 ms | [`rock`](research/blender/rock-2026-12-05.md) |
+| Rock | A organic | 168 | 16.7 KB | 1.88 × 1.35 × 1.80 | 281 ms | [`rock`](research/blender/rock-2026-12-05.md) |
+| Tent | base | 127 | 12.3 KB | 2.20 × 1.56 × 1.60 | 89 ms | [`tent`](research/blender/tent-2026-12-05.md) |
 
 ## Research iterations
 
 - **Rock base + A** — complete in TD-600; base and A are separate GLBs with a preserved source.
 - **Rock C** — planned as a separate research iteration, not part of TD-600: duplicate A, add moss/weathering through vertex colors or a second material, export `rock_organic_moss.glb`, keep base and A unchanged, and add a new lab row. Agent-assisted estimate: 5–15 minutes; human estimate: 30–60 minutes. No new capability; the lab preview capability already covers it.
+- **Tent base** — complete in BL-001; 127 triangles, 12.3 KB, fits radius 1.1 / height 1.56, lab load 89 ms. It establishes the prop-asset conventions for BL-002/BL-003.
 - **Archer tower** — TD-608, with loader, fallback, muzzle, aim, scale, and footprint proof.
 
 ## Workflow checklist
@@ -118,3 +150,4 @@ Reference for TD-103 and the TD-608 swap proof:
 - TD-600: Blender rock spike and lab preview.
 - TD-608: GLB asset pipeline and swapability proof.
 - TD-606: final art and environment polish.
+- BL-001..BL-003: parallel asset lab track for the camp props (tent, cart, ruin), defined in `docs/BACKLOG.md`.

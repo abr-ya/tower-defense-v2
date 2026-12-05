@@ -431,6 +431,34 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Done when:** every cue has a distinct, audible sample; ambience matches the current environment and phase; music transitions follow the time-of-day phase; the mix stays balanced with no clipping; attribution for every non-CC0 file is published in the credits.
 - **OpenSpec change:** `td-607-sound-quality-pass`
 
+## Asset lab — parallel Blender track (`BL-xxx`)
+
+Time-boxed Blender research spikes that run parallel to the MVP milestones. Lab-only and dev-only: no game registry, scene, simulation, or build changes, and no new dependencies without a separate approval (the TD-600 lab preview capability covers loading). Items are independent — any order, any number of them in flight, no top-down rule. Each item is still one OpenSpec change and one review cycle, and results are recorded in [`BLENDER-ASSETS.md`](BLENDER-ASSETS.md). Comparison against the matching procedural prop is a bonus, not a blocker.
+
+### BL-001 — Blender camp prop spike: tent (base)
+
+- **Status:** DONE · **Priority:** P2 · **Depends on:** TD-600 (lab preview)
+- **Scope:** Model the camp tent in Blender through MCP within the generic prop footprint (base center, base at y = 0, +Z forward, fits radius 1.2 / height ≤ 2.0), export `tent_base.glb`, add a dev-only lab row with ring and metrics, and record the prop-asset conventions (naming, footprints, shared palette) in `BLENDER-ASSETS.md` as the base iteration of the track.
+- **Done when:** the GLB loads in the lab; the game page and `dist` are unchanged; metrics and a go/no-go recommendation are recorded; `npm run check` and the manual lab check pass; the conventions section exists in `BLENDER-ASSETS.md`.
+- **OpenSpec change:** `bl-001-tent-spike`
+- **Archived:** `openspec/changes/archive/2026-12-05-bl-001-tent-spike/`
+- **Research:** [`tent-2026-12-05.md`](research/blender/tent-2026-12-05.md)
+- **Note:** First item of the parallel asset lab track (`BL-xxx`).
+
+### BL-002 — Blender camp prop spike: cart
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** BL-001 (conventions)
+- **Scope:** Model the camp cart in Blender through MCP following the `BL-001` conventions, within the generic prop footprint, export `cart_base.glb`, and add a dev-only lab row with ring and metrics. Keep the procedural `prop.cart` untouched.
+- **Done when:** the GLB loads in the lab; the game page and `dist` are unchanged; metrics and a go/no-go recommendation are recorded; `npm run check` and the manual lab check pass.
+- **OpenSpec change:** `bl-002-cart-spike`
+
+### BL-003 — Blender camp prop spike: ruin
+
+- **Status:** TODO · **Priority:** P2 · **Depends on:** BL-001 (conventions)
+- **Scope:** Model the ruined arch in Blender through MCP following the `BL-001` conventions, within the generic prop footprint, export `ruin_base.glb`, and add a dev-only lab row with ring and metrics. Keep the procedural `prop.ruin` untouched.
+- **Done when:** the GLB loads in the lab; the game page and `dist` are unchanged; metrics and a go/no-go recommendation are recorded; `npm run check` and the manual lab check pass.
+- **OpenSpec change:** `bl-003-ruin-spike`
+
 ## Post-v1 candidates (not scheduled)
 
 These items are deliberately outside v1. They need a new backlog item and an approved OpenSpec change before any work begins.
