@@ -4,7 +4,7 @@ Browser-based 3D tower defence game built with TypeScript and Three.js. The play
 
 ## Project status
 
-Stage 1 is in progress: the prototype map, reference dressing, enemy runtime, and archer tower placement are in place. TD-104 (tower combat, projectiles, and rewards) is the next item.
+Stage 1 is in progress: the prototype map, reference dressing, enemy runtime, tower placement, and tower combat are in place. TD-116 (tower placement ghost preview) is the next item.
 
 ## Development approach
 

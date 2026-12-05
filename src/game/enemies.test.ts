@@ -103,16 +103,16 @@ describe("createEnemyRuntime", () => {
     });
     const enemy = runtime.spawn();
 
-    runtime.damageEnemy(enemy.id, 25);
+    expect(runtime.damageEnemy(enemy.id, 25)).toBe(false);
 
     expect(runtime.getActive()[0]?.health).toBe(75);
 
-    runtime.damageEnemy(enemy.id, 75);
+    expect(runtime.damageEnemy(enemy.id, 75)).toBe(true);
 
     expect(runtime.getActive()).toHaveLength(0);
     expect(leaks).toBe(0);
 
-    runtime.damageEnemy(enemy.id, 25);
+    expect(runtime.damageEnemy(enemy.id, 25)).toBe(false);
     expect(runtime.getActive()).toHaveLength(0);
   });
 

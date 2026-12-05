@@ -1,15 +1,18 @@
 import "./style.css";
+import { BASIC_ENEMY_REWARD } from "./content/enemies";
 import { ARCHER_TOWER } from "./content/towers";
 import { createEnemyRuntime } from "./game/enemies";
 import { createCastleLeakHandler } from "./game/leaks";
 import { createGameLoop } from "./game/loop";
 import { createGameStateStore } from "./game/stateStore";
+import { createTowerCombat } from "./game/towerCombat";
 import { createTowerPlacement } from "./game/towerPlacement";
 import { createPadPicker } from "./input/padPicker";
 import { PROTOTYPE_MAP } from "./map/prototypeMap";
 import { PROTOTYPE_DECORATIONS } from "./map/prototypeDecorations";
 import { createEnemyView } from "./render/enemyView";
 import { createMapView } from "./render/mapView";
+import { createProjectileView } from "./render/projectileView";
 import { createTowerView } from "./render/towerView";
 import { createViewport } from "./render/viewport";
 import { createStarterVisualRegistry } from "./render/visuals/procedural";
@@ -42,6 +45,16 @@ const enemyRuntime = createEnemyRuntime({
 });
 const towerPlacement = createTowerPlacement();
 const towerView = createTowerView(viewport.scene, visuals);
+const projectileView = createProjectileView(viewport.scene);
+const combat = createTowerCombat({
+  getTowers: towerPlacement.getTowers,
+  getEnemies: enemyRuntime.getActive,
+  damageEnemy: enemyRuntime.damageEnemy,
+  onKill: (_enemyId, reward) => {
+    store.update({ money: store.getState().money + reward });
+  },
+  rewardPerKill: BASIC_ENEMY_REWARD,
+});
 let placementMode = false;
 
 const developmentControls = import.meta.env.DEV
@@ -149,7 +162,9 @@ const padPicker = createPadPicker({
 const loop = createGameLoop({
   update: (deltaSeconds) => {
     enemyRuntime.update(deltaSeconds);
+    combat.update(deltaSeconds);
     enemyView.sync(enemyRuntime.getActive());
+    projectileView.sync(combat.getProjectiles());
     mapView.update(deltaSeconds);
   },
   render: () => {
@@ -164,6 +179,7 @@ if (import.meta.hot) {
     loop.stop();
     padPicker.dispose();
     hud.dispose();
+    projectileView.dispose();
     towerView.dispose();
     enemyView.dispose();
     mapView.dispose();

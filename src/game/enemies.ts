@@ -12,6 +12,7 @@ export interface EnemySnapshot {
   direction: WorldPoint;
   health: number;
   maxHealth: number;
+  flying?: boolean;
 }
 
 export interface EnemyRuntimeOptions {
@@ -25,7 +26,7 @@ export interface EnemyRuntime {
   spawn: () => EnemySnapshot;
   spawnPair: () => EnemySnapshot[];
   update: (deltaSeconds: number) => void;
-  damageEnemy: (enemyId: string, amount: number) => void;
+  damageEnemy: (enemyId: string, amount: number) => boolean;
   damageAll: (amount: number) => void;
   getActive: () => EnemySnapshot[];
 }
@@ -73,22 +74,25 @@ export function createEnemyRuntime(options: EnemyRuntimeOptions): EnemyRuntime {
     return snapshot(state);
   };
 
-  const damageEnemy = (enemyId: string, amount: number): void => {
+  const damageEnemy = (enemyId: string, amount: number): boolean => {
     if (!Number.isFinite(amount) || amount <= 0) {
-      return;
+      return false;
     }
 
     const state = active.get(enemyId);
 
     if (!state) {
-      return;
+      return false;
     }
 
     state.health = Math.max(0, state.health - amount);
 
     if (state.health === 0) {
       active.delete(enemyId);
+      return true;
     }
+
+    return false;
   };
 
   return {
