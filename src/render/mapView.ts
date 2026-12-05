@@ -10,10 +10,13 @@ import {
   TorusGeometry,
 } from "three";
 import type { MapDefinition, WorldPoint } from "../map/types";
+import type { DecorationLayer } from "../map/decorations";
 import { createCastleGate } from "./castleGate";
+import { createDecorationsView } from "./decorationsView";
 import { createIslandOutline, createTerrainShell } from "./terrain";
 import { createWaterFeature } from "./water";
 import { MATERIALS, PALETTE } from "./visuals/kit";
+import { createStarterVisualRegistry } from "./visuals/procedural";
 
 const ROAD_EDGE_OVERSET = 0.7;
 const ROAD_Y = 0.02;
@@ -24,14 +27,25 @@ export interface MapView {
   dispose: () => void;
 }
 
-export function createMapView(scene: Scene, map: MapDefinition): MapView {
+export function createMapView(
+  scene: Scene,
+  map: MapDefinition,
+  decorations?: DecorationLayer,
+): MapView {
   const group = new Group();
   group.name = `map-${map.id}`;
   const disposables: Array<{ dispose: () => void }> = [];
   const terrain = createTerrainShell(map);
   const water = createWaterFeature(map, createIslandOutline(map));
   const castleGate = createCastleGate(map);
+  const decorationsView = decorations
+    ? createDecorationsView(decorations, createStarterVisualRegistry())
+    : null;
   group.add(terrain.group, water.group, castleGate.group);
+
+  if (decorationsView) {
+    group.add(decorationsView.group);
+  }
 
   const route = map.routes[0];
 
@@ -96,6 +110,7 @@ export function createMapView(scene: Scene, map: MapDefinition): MapView {
       water.update(deltaSeconds);
     },
     dispose: () => {
+      decorationsView?.dispose();
       castleGate.dispose();
       water.dispose();
       terrain.dispose();

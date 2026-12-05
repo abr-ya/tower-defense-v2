@@ -1,5 +1,6 @@
 import { Scene } from "three";
 import { describe, expect, it } from "vitest";
+import { PROTOTYPE_DECORATIONS } from "../map/prototypeDecorations";
 import { PROTOTYPE_MAP } from "../map/prototypeMap";
 import { buildRibbonGeometry, createMapView } from "./mapView";
 
@@ -57,12 +58,15 @@ describe("buildRibbonGeometry", () => {
 describe("createMapView", () => {
   it("adds one map group and removes it on dispose", () => {
     const scene = new Scene();
-    const view = createMapView(scene, PROTOTYPE_MAP);
+    const view = createMapView(scene, PROTOTYPE_MAP, PROTOTYPE_DECORATIONS);
 
     expect(scene.children).toHaveLength(1);
     expect(scene.children[0]?.getObjectByName("terrain-shell")).toBeDefined();
     expect(scene.children[0]?.getObjectByName("water-feature")).toBeDefined();
     expect(scene.children[0]?.getObjectByName("castle-gate")).toBeDefined();
+    expect(
+      scene.children[0]?.getObjectByName("map-decorations"),
+    ).toBeDefined();
 
     view.dispose();
 
@@ -71,7 +75,7 @@ describe("createMapView", () => {
 
   it("advances the water animation without throwing", () => {
     const scene = new Scene();
-    const view = createMapView(scene, PROTOTYPE_MAP);
+    const view = createMapView(scene, PROTOTYPE_MAP, PROTOTYPE_DECORATIONS);
 
     expect(() => {
       view.update(0.016);

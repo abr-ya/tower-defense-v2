@@ -49,6 +49,7 @@ const viewport = createViewport(canvas);
 const registry = createStarterVisualRegistry();
 const labGroup = new Group();
 labGroup.name = "visual-lab";
+labGroup.position.x = -3;
 viewport.scene.add(labGroup);
 
 const disposables: Array<{ dispose: () => void }> = [];
@@ -93,7 +94,6 @@ const spacing = 6;
 const tableBody = createInfoTable(info);
 const comparisonRows = createComparisonSection(info);
 let proceduralRock: VisualInstance | null = null;
-let proceduralRockPosition: { x: number; z: number } | null = null;
 const blenderObjects: Object3D[] = [];
 let disposed = false;
 
@@ -112,7 +112,6 @@ for (const [index, key] of keys.entries()) {
 
   if (key === "prop.rock") {
     proceduralRock = visual;
-    proceduralRockPosition = { x, z };
   }
 
   const radius = footprint.radius ?? (footprint.width ?? 2) / 2;
@@ -121,7 +120,7 @@ for (const [index, key] of keys.entries()) {
   addInfoRow(tableBody, key, footprint);
 }
 
-if (proceduralRock && proceduralRockPosition) {
+if (proceduralRock) {
   setComparisonCells(
     comparisonRows.procedural,
     "Three.js procedural",
@@ -132,14 +131,14 @@ if (proceduralRock && proceduralRockPosition) {
   loadBlenderVariant(
     "Blender base",
     rockGlbUrl,
-    { x: proceduralRockPosition.x, z: proceduralRockPosition.z + 6 },
+    { x: 3, z: 6 },
     PALETTE.spawn,
     comparisonRows.base,
   );
   loadBlenderVariant(
     "Blender A organic",
     rockOrganicGlbUrl,
-    { x: proceduralRockPosition.x - 6, z: proceduralRockPosition.z + 6 },
+    { x: -3, z: 6 },
     PALETTE.warning,
     comparisonRows.organic,
   );
@@ -312,7 +311,7 @@ function createComparisonSection(container: HTMLElement): {
 
   const note = document.createElement("p");
   note.textContent =
-    "Gold ring: procedural prop.rock. Cyan ring: Blender base one grid row in front. Magenta ring: Blender A organic, 6 units left. Same grid and 1.2 footprint radius.";
+    "Gold ring: procedural prop.rock. Cyan ring: Blender base at the front-right. Magenta ring: Blender A organic at the front-left. Same grid and 1.2 footprint radius.";
 
   const table = document.createElement("table");
   const head = document.createElement("thead");

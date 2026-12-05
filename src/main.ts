@@ -2,6 +2,7 @@ import "./style.css";
 import { createGameLoop } from "./game/loop";
 import { createGameStateStore } from "./game/stateStore";
 import { PROTOTYPE_MAP } from "./map/prototypeMap";
+import { PROTOTYPE_DECORATIONS } from "./map/prototypeDecorations";
 import { createMapView } from "./render/mapView";
 import { createViewport } from "./render/viewport";
 import { createHud } from "./ui/hud";
@@ -13,7 +14,11 @@ if (!canvas) {
 }
 
 const viewport = createViewport(canvas, { mapBounds: PROTOTYPE_MAP.bounds });
-const mapView = createMapView(viewport.scene, PROTOTYPE_MAP);
+const mapView = createMapView(
+  viewport.scene,
+  PROTOTYPE_MAP,
+  PROTOTYPE_DECORATIONS,
+);
 const store = createGameStateStore();
 
 const hud = createHud({
