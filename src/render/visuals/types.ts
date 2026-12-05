@@ -4,6 +4,7 @@ export type VisualKey = string;
 
 export interface VisualInstance {
   object: Object3D;
+  attachments?: Readonly<Record<string, Object3D>>;
   dispose: () => void;
 }
 

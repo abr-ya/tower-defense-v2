@@ -90,8 +90,23 @@ describe("createStarterVisualRegistry", () => {
         expect(radius).toBeLessThanOrEqual(footprint.radius + 0.01);
       }
 
+      if (footprint.width !== undefined) {
+        expect(bounds.max.x - bounds.min.x).toBeLessThanOrEqual(
+          footprint.width + 0.01,
+        );
+      }
+
       instance.dispose();
     }
+  });
+
+  it("exposes the enemy health-bar attachment", () => {
+    const registry = createStarterVisualRegistry();
+    const enemy = registry.create("enemy.orc");
+
+    expect(enemy.attachments?.healthBar).toBeDefined();
+
+    enemy.dispose();
   });
 
   it("keeps every prop within the triangle budget", () => {

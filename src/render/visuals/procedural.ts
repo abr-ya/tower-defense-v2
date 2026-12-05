@@ -1,4 +1,5 @@
 import { BoxGeometry, Group, Mesh } from "three";
+import { createEnemyVisual } from "./enemies";
 import { MATERIALS, PALETTE } from "./kit";
 import {
   createCartVisual,
@@ -20,6 +21,7 @@ export const STARTER_VISUAL_KEYS = [
   "prop.cart",
   "prop.lamp",
   "prop.ruin",
+  "enemy.orc",
 ] as const;
 
 export type StarterVisualKey = (typeof STARTER_VISUAL_KEYS)[number];
@@ -34,6 +36,7 @@ export function createStarterVisualRegistry(): VisualRegistry {
   registry.register("prop.cart", createCartVisual);
   registry.register("prop.lamp", createLampVisual);
   registry.register("prop.ruin", createRuinVisual);
+  registry.register("enemy.orc", createEnemyVisual);
 
   return registry;
 }
