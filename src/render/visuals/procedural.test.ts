@@ -94,6 +94,32 @@ describe("createStarterVisualRegistry", () => {
     }
   });
 
+  it("keeps every prop within the triangle budget", () => {
+    const registry = createStarterVisualRegistry();
+
+    for (const key of STARTER_VISUAL_KEYS) {
+      const instance = registry.create(key);
+      let triangles = 0;
+
+      instance.object.traverse((child) => {
+        if (!(child instanceof Mesh)) {
+          return;
+        }
+
+        const index = child.geometry.getIndex();
+        triangles += index
+          ? Math.floor(index.count / 3)
+          : Math.floor(
+              (child.geometry.getAttribute("position")?.count ?? 0) / 3,
+            );
+      });
+
+      expect(triangles).toBeLessThanOrEqual(60);
+
+      instance.dispose();
+    }
+  });
+
   it("returns a visible marked fallback for an unknown key", () => {
     const registry = createStarterVisualRegistry();
     const fallback = registry.create("prop.unknown");
