@@ -11,7 +11,7 @@ The lab currently renders every registered visual key on a 24-unit grid using th
 - One low-poly boulder authored in Blender through MCP and exported as GLB.
 - A dev-only lab comparison next to the procedural `prop.rock`, at the same grid scale and footprint ring.
 - Visible metrics: triangle counts, object sizes, and GLB load time.
-- A research note with exact steps, timings, observations, and a TD-608 recommendation.
+- A dated research report and a living asset guide with exact steps, timings, observations, and a TD-608 recommendation.
 - Full disposal of the loaded GLB.
 
 **Non-Goals:**
@@ -30,30 +30,36 @@ Create a single icosphere-based boulder in Blender. Scale it to radius 1.1 in X/
 
 Export only the selected rock to `src/render/visuals/research/rock_lowpoly.glb` with GLB format, Y-up conversion, and transforms applied. Record the exporter settings and the final vertex/triangle count and file size.
 
+### Variant assets and source retention
+
+Treat the base rock as immutable. Create variant A from a duplicate of the base, apply subdivision, a clouds displacement, and decimation, then normalize its bounds back to the base size. Export it as a separate `rock_organic.glb`; never overwrite the base GLB.
+
+Save the Blender scene as `rock_variants_source.blend` with both base and A objects. This is the intermediate source for a later C-stage moss/weathering pass: duplicate A, add vertex colors or a second material, and export a third GLB without touching the earlier variants.
+
 ### Lab comparison
 
-`lab.ts` keeps the existing registry layout and stores the `prop.rock` grid position. After the registry renders, it imports the GLB URL with Vite's `?url` handling and loads it with `GLTFLoader` from `three/examples/jsm/loaders/GLTFLoader.js` — already part of the installed `three` package.
+`lab.ts` keeps the existing registry layout and stores the `prop.rock` grid position. After the registry renders, it imports the GLB URLs with Vite's `?url` handling and loads them with `GLTFLoader` from `three/examples/jsm/loaders/GLTFLoader.js` — already part of the installed `three` package.
 
-The loaded scene is placed one grid row behind the procedural rock (same X, Z + spacing), its base is aligned to `y = 0` using a `Box3`, and it receives a cyan footprint ring. The procedural rock keeps its gold ring. A heading and a small table are added to `#lab-info`:
+The base GLB is placed one grid row in front of the procedural rock (same X, Z + spacing) with a cyan ring. Variant A is placed six units left in the same row with a magenta ring. The procedural rock keeps its gold ring. A heading and a small table are added to `#lab-info`:
 
-- Source: Three.js procedural / Blender GLB.
+- Source: Three.js procedural / Blender base / Blender A organic.
 - Triangles.
 - Size (X × Y × Z).
 - Load: synchronous / milliseconds.
 
-The table row starts with a loading state and is updated when the GLB resolves. On failure it shows the error and keeps the lab usable.
+Each row starts with a loading state and is updated when its GLB resolves. A failure shows in that row and keeps the lab usable.
 
 ### Lab-only asset boundary
 
-The GLB is imported only by `lab.ts`. `lab.html` is not a production build input, so neither the lab module nor the imported GLB is emitted in `dist`. The game composition (`src/main.ts`) and the starter registry stay untouched.
+The GLBs are imported only by `lab.ts`. `lab.html` is not a production build input, so neither the lab module nor the imported GLBs are emitted in `dist`. The game composition (`src/main.ts`) and the starter registry stay untouched.
 
 ### Disposal and teardown
 
-The loaded GLB scene is traversed on teardown to dispose geometries, materials, and any material textures. The ring geometry/material and DOM table are released with the existing lab disposal path. The asynchronous callback checks whether the lab is still alive before adding objects.
+Each loaded GLB scene is traversed on teardown to dispose geometries, materials, and any material textures. The ring geometry/material and DOM table are released with the existing lab disposal path. The asynchronous callbacks check whether the lab is still alive before adding objects.
 
 ### Measurements
 
-The Blender script prints its own in-Blender elapsed time around modeling and export. The lab measures GLB load time from `performance.now()`. The research note records both, plus triangle counts, vertex counts, GLB byte size, export settings, and visual differences against the procedural rock.
+The Blender script prints its own in-Blender elapsed time around modeling and export. The lab measures GLB load time from `performance.now()`. The report records both, plus triangle counts, vertex counts, GLB byte size, export settings, and visual differences against the procedural rock.
 
 ### Asset rationale
 

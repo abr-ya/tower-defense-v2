@@ -21,7 +21,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
 | 5 | Stage 5 | Day/sunset/night lighting and atmosphere | Not started |
-| 6 | Stage 6 | Audio, effects, animation, UI polish, final QA | Not started |
+| 6 | Stage 6 | Audio, effects, animation, UI polish, final QA | In progress (1/9) |
 
 ## Milestone 0 — Project and technical shell
 
@@ -398,10 +398,13 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-600 — Blender rock spike and lab preview
 
-- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-111
+- **Status:** DONE · **Priority:** P2 · **Depends on:** TD-111
 - **Scope:** Run a time-boxed Blender-to-GLB spike with one small boulder. Model it in Blender through MCP using the existing `prop.rock` footprint (radius 1.1, height 1.35, base at z = 0, +Z forward, Stone `#8A7A66`), export `rock_lowpoly.glb`, and add a dev-only lab panel that loads it with the Three.js `GLTFLoader` beside the procedural `prop.rock` on the same grid and ring. Record the exact steps, wall-clock time per step, triangle count, GLB size, load and draw-call observations, and a recommendation for TD-608. Do not wire the model into the game registry, game scene, simulation, or build output; add no dependency; the lab stays dev-only.
 - **Done when:** the GLB loads in the lab and can be compared side by side with the procedural rock; the game page is unchanged and `dist` contains no lab page or research asset; timings, metrics, and a go/no-go recommendation are recorded; `npm run check` and the manual lab check pass.
 - **OpenSpec change:** `td-600-blender-rock-spike`
+- **Archived:** `openspec/changes/archive/2026-12-05-td-600-blender-rock-spike/`
+- **Research:** [`rock-2026-12-05.md`](research/blender/rock-2026-12-05.md)
+- **Guide:** [`BLENDER-ASSETS.md`](BLENDER-ASSETS.md)
 - **Note:** Numerically before TD-608 and scheduled in the asset phase; the real registry swap and fallback proof remain TD-608. This item measures the pipeline and the visual/effort trade-off, not a shipping model.
 
 ### TD-608 — GLB asset pipeline and swapability proof
