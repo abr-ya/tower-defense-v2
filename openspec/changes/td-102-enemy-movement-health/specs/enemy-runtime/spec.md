@@ -50,12 +50,17 @@ When an active enemy reaches the end of its assigned route, it SHALL be removed 
 
 ### Requirement: Enemy visual and health indicator
 
-Each active enemy SHALL be rendered by its registered enemy visual at its sampled route position and direction, with a world-space health bar attached above its visual that reflects the current health ratio.
+Each active enemy SHALL be rendered by its registered enemy visual at its sampled route position and direction, with a separately owned world-space health bar anchored at the visual's health-bar attachment and facing the camera that reflects the current health ratio.
 
 #### Scenario: Health bar reflects damage
 
 - **WHEN** an active enemy loses health
 - **THEN** its world-space health bar shows the updated current-to-maximum health ratio
+
+#### Scenario: Health bar is separate from the body
+
+- **WHEN** the enemy visual footprint is measured
+- **THEN** the health bar is excluded from the body footprint
 
 #### Scenario: Removed enemy releases its visual
 

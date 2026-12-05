@@ -16,6 +16,20 @@ During development, the HUD SHALL provide separate controls to spawn one test en
 - **WHEN** the player activates the pair control during development
 - **THEN** two test enemies spawn without starting a wave
 
+### Requirement: Development damage control
+
+During development, the HUD SHALL provide a control that damages every active test enemy by a fixed amount without starting or scheduling a wave.
+
+#### Scenario: Damage active enemies
+
+- **WHEN** the player activates the damage control during development
+- **THEN** every active test enemy loses the fixed amount of health and the health bars update
+
+#### Scenario: Lethal damage removes enemies without life loss
+
+- **WHEN** the damage control reduces an enemy to zero health
+- **THEN** that enemy is removed without reducing castle lives
+
 #### Scenario: Controls are absent from production
 
 - **WHEN** the application is built for production
