@@ -8,10 +8,12 @@ import { createGameStateStore } from "./game/stateStore";
 import { createTowerCombat } from "./game/towerCombat";
 import { createTowerPlacement } from "./game/towerPlacement";
 import { createPadPicker } from "./input/padPicker";
+import type { WorldPoint } from "./map/types";
 import { PROTOTYPE_MAP } from "./map/prototypeMap";
 import { PROTOTYPE_DECORATIONS } from "./map/prototypeDecorations";
 import { createEnemyView } from "./render/enemyView";
 import { createMapView } from "./render/mapView";
+import { createPlacementGhost } from "./render/placementGhostView";
 import { createProjectileView } from "./render/projectileView";
 import { createTowerView } from "./render/towerView";
 import { createViewport } from "./render/viewport";
@@ -24,6 +26,7 @@ if (!canvas) {
   throw new Error("Game canvas not found");
 }
 
+const gameCanvas: HTMLCanvasElement = canvas;
 const route = PROTOTYPE_MAP.routes[0];
 
 if (!route) {
@@ -45,6 +48,7 @@ const enemyRuntime = createEnemyRuntime({
 });
 const towerPlacement = createTowerPlacement();
 const towerView = createTowerView(viewport.scene, visuals);
+const placementGhost = createPlacementGhost(viewport.scene, visuals);
 const projectileView = createProjectileView(viewport.scene);
 const combat = createTowerCombat({
   getTowers: towerPlacement.getTowers,
@@ -87,6 +91,46 @@ const hud = createHud({
 function setPlacementMode(active: boolean): void {
   placementMode = active;
   hud.setPlacementMode(active);
+
+  if (active) {
+    gameCanvas.classList.add("is-placement");
+  } else {
+    placementGhost.update("hidden", null);
+    gameCanvas.classList.remove("is-placement", "is-placement-denied");
+  }
+}
+
+function handleHover(padId: string | null, point: WorldPoint | null): void {
+  if (!placementMode) {
+    return;
+  }
+
+  const pad = padId
+    ? PROTOTYPE_MAP.pads.find((candidate) => candidate.id === padId)
+    : undefined;
+
+  gameCanvas.classList.remove("is-placement-denied");
+
+  if (!pad) {
+    if (point) {
+      placementGhost.update("neutral", point);
+    } else {
+      placementGhost.update("hidden", null);
+    }
+
+    return;
+  }
+
+  const failure = towerPlacement.canPlace(
+    pad,
+    ARCHER_TOWER,
+    store.getState().money,
+  );
+  placementGhost.update(failure ? "denied" : "allowed", pad.position);
+
+  if (failure) {
+    gameCanvas.classList.add("is-placement-denied");
+  }
 }
 
 function cancelPlacement(): void {
@@ -152,11 +196,12 @@ function handlePadPick(padId: string | null): void {
 }
 
 const padPicker = createPadPicker({
-  canvas,
+  canvas: gameCanvas,
   camera: viewport.camera,
   padObjects: mapView.padObjects,
   onPick: handlePadPick,
   onCancel: cancelPlacement,
+  onHover: handleHover,
 });
 
 const loop = createGameLoop({
@@ -179,6 +224,7 @@ if (import.meta.hot) {
     loop.stop();
     padPicker.dispose();
     hud.dispose();
+    placementGhost.dispose();
     projectileView.dispose();
     towerView.dispose();
     enemyView.dispose();
