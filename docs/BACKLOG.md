@@ -437,10 +437,12 @@ Time-boxed Blender research spikes that run parallel to the MVP milestones. Lab-
 
 ### BL-001 — Blender camp prop spike: tent (base)
 
-- **Status:** TODO · **Priority:** P2 · **Depends on:** TD-600 (lab preview)
+- **Status:** DONE · **Priority:** P2 · **Depends on:** TD-600 (lab preview)
 - **Scope:** Model the camp tent in Blender through MCP within the generic prop footprint (base center, base at y = 0, +Z forward, fits radius 1.2 / height ≤ 2.0), export `tent_base.glb`, add a dev-only lab row with ring and metrics, and record the prop-asset conventions (naming, footprints, shared palette) in `BLENDER-ASSETS.md` as the base iteration of the track.
 - **Done when:** the GLB loads in the lab; the game page and `dist` are unchanged; metrics and a go/no-go recommendation are recorded; `npm run check` and the manual lab check pass; the conventions section exists in `BLENDER-ASSETS.md`.
 - **OpenSpec change:** `bl-001-tent-spike`
+- **Archived:** `openspec/changes/archive/2026-12-05-bl-001-tent-spike/`
+- **Research:** [`tent-2026-12-05.md`](research/blender/tent-2026-12-05.md)
 - **Note:** First item of the parallel asset lab track (`BL-xxx`).
 
 ### BL-002 — Blender camp prop spike: cart

@@ -2,27 +2,27 @@
 
 ## Purpose
 
-Defines a dev-only lab preview that compares one or more Blender-authored GLBs with the existing procedural rock, so the asset pipeline can be evaluated before TD-608.
+Defines a dev-only lab preview that compares one or more Blender-authored research objects with their procedural counterparts, so the asset pipeline can be evaluated before TD-608.
 
 ## Requirements
 
 ### Requirement: Blender GLB preview
 
-The visual lab SHALL load one or more research GLBs and display them on the same one-unit grid as the registered procedural rock.
+The visual lab SHALL load the research GLBs for the tracked research objects and display each on the same one-unit grid as its registered procedural counterpart.
 
 #### Scenario: GLBs appear in the lab
 
 - **WHEN** the lab page loads and the research GLBs are available
-- **THEN** the Blender rocks are visible on the grid at the documented footprint scale
+- **THEN** each Blender object is visible on the grid at the documented footprint scale
 
 ### Requirement: Procedural comparison
 
-The lab SHALL show the procedural `prop.rock` and each Blender variant close enough to compare silhouette, scale, material, and footprint.
+The lab SHALL show the procedural counterpart of each research object and each Blender variant close enough to compare silhouette, scale, material, and footprint.
 
 #### Scenario: Side-by-side comparison
 
-- **WHEN** the rocks are present
-- **THEN** the viewer can compare them at the same grid scale with footprint rings
+- **WHEN** the research objects are present
+- **THEN** the viewer can compare each Blender variant with its procedural counterpart at the same grid scale with footprint rings
 
 ### Requirement: Variant retention
 
@@ -48,7 +48,7 @@ The research GLBs SHALL NOT be wired into the game registry, game scene, simulat
 
 #### Scenario: Game stays unchanged
 
-- **WHEN** TD-600 is implemented
+- **WHEN** a research preview is added
 - **THEN** the game page is unchanged and `dist` contains no lab page or research assets
 
 ### Requirement: Resource ownership
@@ -59,3 +59,17 @@ Each loaded GLB SHALL be disposed with the lab when the module is torn down.
 
 - **WHEN** the lab module is disposed
 - **THEN** the loaded geometries and materials are released
+
+### Requirement: Prop research footprint
+
+A Blender prop research asset SHALL fit the generic prop footprint: origin at the base center, base at `y = 0`, forward `+Z`, with extents within radius 1.2 and height 2.0, so it is directly comparable with the procedural prop.
+
+#### Scenario: Tent stays within the prop footprint
+
+- **WHEN** the tent GLB loads in the lab
+- **THEN** its bounds fit within radius 1.2 and height 2.0 of the base-centered origin
+
+#### Scenario: Bounds are measured from the imported geometry
+
+- **WHEN** the lab measures the tent
+- **THEN** it uses the imported object's bounding box, not a hardcoded size, and records the result in the research note
