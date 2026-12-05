@@ -32,6 +32,18 @@ if (!info) {
   throw new Error("Lab info panel not found");
 }
 
+const toggle = document.querySelector<HTMLButtonElement>("#lab-toggle");
+
+if (!toggle) {
+  throw new Error("Lab info toggle not found");
+}
+
+toggle.addEventListener("click", () => {
+  const collapsed = info.classList.toggle("collapsed");
+  toggle.textContent = collapsed ? "Show info" : "Hide info";
+  toggle.setAttribute("aria-expanded", String(!collapsed));
+});
+
 const viewport = createViewport(canvas);
 const registry = createStarterVisualRegistry();
 const labGroup = new Group();
