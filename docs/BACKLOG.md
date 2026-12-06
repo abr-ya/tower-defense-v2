@@ -5,7 +5,7 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-117.
+**Current focus:** TD-106.
 
 **Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (13/17) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (14/17) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -182,10 +182,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-117 — Victory, defeat, and restart
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-105
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-105
 - **Scope:** Add victory after the final MVP wave, defeat at zero castle lives, minimal victory/defeat overlays, and a restart that resets the game state, wave runtime, enemies, projectiles, towers, combat, views, and HUD. A completed or lost match can be replayed without a page reload.
 - **Done when:** victory and defeat overlays appear correctly; restart clears every entity and restores lives, money, wave number, phase, and wave availability; the full loop is repeatable; reset paths are unit-tested.
 - **OpenSpec change:** `td-117-match-end-restart`
+- **Archived:** `openspec/changes/archive/2026-12-06-td-117-match-end-restart/`
 - **Note:** Second slice of the split match-loop work; it completes the MVP loop.
 
 ### TD-106 — MVP sound cues
