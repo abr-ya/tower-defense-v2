@@ -1,12 +1,14 @@
 import "./style.css";
 import { BASIC_ENEMY_REWARD } from "./content/enemies";
 import { ARCHER_TOWER } from "./content/towers";
+import { MVP_WAVE } from "./content/waves";
 import { createEnemyRuntime } from "./game/enemies";
 import { createCastleLeakHandler } from "./game/leaks";
 import { createGameLoop } from "./game/loop";
 import { createGameStateStore } from "./game/stateStore";
 import { createTowerCombat } from "./game/towerCombat";
 import { createTowerPlacement } from "./game/towerPlacement";
+import { createWaveRuntime } from "./game/waveRuntime";
 import { createPadPicker } from "./input/padPicker";
 import type { WorldPoint } from "./map/types";
 import { PROTOTYPE_MAP } from "./map/prototypeMap";
@@ -77,16 +79,45 @@ const developmentControls = import.meta.env.DEV
 
 const hud = createHud({
   store,
-  onStartWave: () => {
-    setPlacementMode(false);
-    const waveNumber = store.getState().waveNumber + 1;
-    store.update({ phase: "wave", waveNumber });
-    hud.setStatus(`Wave ${waveNumber} started.`);
-  },
+  onStartWave: () => startWave(),
   onBuildTower: () => togglePlacement(),
   buildCost: ARCHER_TOWER.cost,
   ...(developmentControls ? { developmentControls } : {}),
 });
+
+const waveRuntime = createWaveRuntime({
+  definition: MVP_WAVE,
+  spawnEnemy: () => {
+    enemyRuntime.spawn();
+  },
+  getActiveEnemyCount: () => enemyRuntime.getActive().length,
+  onComplete: () => finishWave(),
+});
+
+function startWave(): void {
+  if (waveRuntime.isActive()) {
+    return;
+  }
+
+  if (placementMode) {
+    setPlacementMode(false);
+  }
+
+  const waveNumber = store.getState().waveNumber + 1;
+
+  if (!waveRuntime.start()) {
+    return;
+  }
+
+  store.update({ phase: "wave", waveNumber });
+  hud.setStatus(`Wave ${waveNumber} started.`);
+}
+
+function finishWave(): void {
+  const waveNumber = store.getState().waveNumber;
+  store.update({ phase: "idle" });
+  hud.setStatus(`Wave ${waveNumber} cleared.`);
+}
 
 function setPlacementMode(active: boolean): void {
   placementMode = active;
@@ -208,6 +239,7 @@ const loop = createGameLoop({
   update: (deltaSeconds) => {
     enemyRuntime.update(deltaSeconds);
     combat.update(deltaSeconds);
+    waveRuntime.update(deltaSeconds);
     enemyView.sync(enemyRuntime.getActive());
     projectileView.sync(combat.getProjectiles());
     mapView.update(deltaSeconds);
@@ -222,6 +254,7 @@ loop.start();
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     loop.stop();
+    waveRuntime.reset();
     padPicker.dispose();
     hud.dispose();
     placementGhost.dispose();

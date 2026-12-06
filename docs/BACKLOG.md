@@ -5,7 +5,7 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-105.
+**Current focus:** TD-117.
 
 **Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (12/16) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (13/17) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -171,12 +171,22 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 - **Archived:** `openspec/changes/archive/2026-12-06-td-116-placement-ghost-preview/`
 - **Note:** Scheduled after TD-104. UX-only follow-up; no new placement rules beyond a non-mutating `canPlace`.
 
-### TD-105 — Wave trigger, victory, defeat, and restart
+### TD-105 — Wave lifecycle and start button
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-102, TD-104
-- **Scope:** Add a start-wave button that spawns a small group, wave completion when all spawned enemies are dead or have leaked, victory after the final MVP wave, defeat at zero castle lives, and a restart that resets state and the world.
-- **Done when:** the full loop is repeatable without a page reload; victory and defeat overlays appear correctly; restart clears enemies, projectiles, and economy state back to starting values.
-- **OpenSpec change:** `td-105-mvp-match-loop`
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-102, TD-104
+- **Scope:** Add a wave runtime and a working start-wave button. Starting a wave spawns a small group, tracks spawned and active enemies, and completes the wave when every spawned enemy is dead or has leaked. Keep phase, wave number, status, and button availability in sync, and return to idle so another wave can start. Do not add victory, defeat, overlays, or restart.
+- **Done when:** the start button spawns a group; the wave completes reliably; the button is disabled during a wave and re-enabled after completion; another wave can start; unit tests cover spawning, completion, and repeat starts.
+- **OpenSpec change:** `td-105-wave-lifecycle`
+- **Archived:** `openspec/changes/archive/2026-12-06-td-105-wave-lifecycle/`
+- **Note:** First slice of the split match-loop work. End states and restart follow in TD-117.
+
+### TD-117 — Victory, defeat, and restart
+
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-105
+- **Scope:** Add victory after the final MVP wave, defeat at zero castle lives, minimal victory/defeat overlays, and a restart that resets the game state, wave runtime, enemies, projectiles, towers, combat, views, and HUD. A completed or lost match can be replayed without a page reload.
+- **Done when:** victory and defeat overlays appear correctly; restart clears every entity and restores lives, money, wave number, phase, and wave availability; the full loop is repeatable; reset paths are unit-tested.
+- **OpenSpec change:** `td-117-match-end-restart`
+- **Note:** Second slice of the split match-loop work; it completes the MVP loop.
 
 ### TD-106 — MVP sound cues
 
@@ -195,7 +205,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-107 — MVP acceptance pass
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-105, TD-106, TD-109
+- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-117, TD-106, TD-109
 - **Scope:** Play through the MVP, tune placeholder values, fix defects, and confirm all six success criteria from `PROJECT.md`.
 - **Done when:** all six MVP criteria are confirmed; quality gates pass; known issues are documented; the verification backlog is updated.
 - **OpenSpec change:** `td-107-mvp-acceptance`
