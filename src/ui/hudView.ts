@@ -12,6 +12,6 @@ export function createHudView(state: Readonly<GameState>): HudView {
     lives: String(state.castleLives),
     money: String(state.money),
     wave: String(state.waveNumber),
-    startDisabled: state.phase === "wave",
+    startDisabled: state.phase !== "idle",
   };
 }

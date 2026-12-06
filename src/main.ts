@@ -6,6 +6,11 @@ import { createEnemyRuntime } from "./game/enemies";
 import { createCastleLeakHandler } from "./game/leaks";
 import { createGameLoop } from "./game/loop";
 import { createGameStateStore } from "./game/stateStore";
+import {
+  isDefeated,
+  isFinalWave,
+  type MatchOutcome,
+} from "./game/matchOutcome";
 import { createTowerCombat } from "./game/towerCombat";
 import { createTowerPlacement } from "./game/towerPlacement";
 import { createWaveRuntime } from "./game/waveRuntime";
@@ -21,6 +26,7 @@ import { createTowerView } from "./render/towerView";
 import { createViewport } from "./render/viewport";
 import { createStarterVisualRegistry } from "./render/visuals/procedural";
 import { createHud } from "./ui/hud";
+import { createMatchOverlay } from "./ui/matchOverlay";
 
 const canvas = document.querySelector<HTMLCanvasElement>("#game");
 
@@ -44,9 +50,16 @@ const mapView = createMapView(
 const store = createGameStateStore();
 const visuals = createStarterVisualRegistry();
 const enemyView = createEnemyView(viewport.scene, viewport.camera, visuals);
+const applyLeak = createCastleLeakHandler(store);
 const enemyRuntime = createEnemyRuntime({
   route,
-  onLeak: createCastleLeakHandler(store),
+  onLeak: (enemyId) => {
+    applyLeak(enemyId);
+
+    if (isDefeated(store.getState().castleLives)) {
+      endMatch("defeat");
+    }
+  },
 });
 const towerPlacement = createTowerPlacement();
 const towerView = createTowerView(viewport.scene, visuals);
@@ -94,8 +107,12 @@ const waveRuntime = createWaveRuntime({
   onComplete: () => finishWave(),
 });
 
+const matchOverlay = createMatchOverlay({
+  onRestart: () => restartMatch(),
+});
+
 function startWave(): void {
-  if (waveRuntime.isActive()) {
+  if (store.getState().phase !== "idle" || waveRuntime.isActive()) {
     return;
   }
 
@@ -114,9 +131,48 @@ function startWave(): void {
 }
 
 function finishWave(): void {
-  const waveNumber = store.getState().waveNumber;
+  const state = store.getState();
+
+  if (state.phase !== "wave") {
+    return;
+  }
+
+  if (isFinalWave(state.waveNumber)) {
+    endMatch("victory");
+    return;
+  }
+
   store.update({ phase: "idle" });
-  hud.setStatus(`Wave ${waveNumber} cleared.`);
+  hud.setStatus(`Wave ${state.waveNumber} cleared.`);
+}
+
+function endMatch(outcome: MatchOutcome): void {
+  const phase = store.getState().phase;
+
+  if (phase === "victory" || phase === "defeat") {
+    return;
+  }
+
+  setPlacementMode(false);
+  waveRuntime.reset();
+  store.update({ phase: outcome });
+  hud.setStatus(outcome === "victory" ? "Victory!" : "Defeat.");
+  matchOverlay.show(outcome);
+}
+
+function restartMatch(): void {
+  setPlacementMode(false);
+  matchOverlay.hide();
+  store.reset();
+  waveRuntime.reset();
+  enemyRuntime.reset();
+  towerPlacement.reset();
+  combat.reset();
+  towerView.clear();
+  enemyView.sync([]);
+  projectileView.sync([]);
+  placementGhost.update("hidden", null);
+  hud.setStatus("Ready to start the wave.");
 }
 
 function setPlacementMode(active: boolean): void {
@@ -237,7 +293,18 @@ const padPicker = createPadPicker({
 
 const loop = createGameLoop({
   update: (deltaSeconds) => {
+    const { phase } = store.getState();
+
+    if (phase === "victory" || phase === "defeat") {
+      return;
+    }
+
     enemyRuntime.update(deltaSeconds);
+
+    if (store.getState().phase === "defeat") {
+      return;
+    }
+
     combat.update(deltaSeconds);
     waveRuntime.update(deltaSeconds);
     enemyView.sync(enemyRuntime.getActive());
@@ -256,6 +323,7 @@ if (import.meta.hot) {
     loop.stop();
     waveRuntime.reset();
     padPicker.dispose();
+    matchOverlay.dispose();
     hud.dispose();
     placementGhost.dispose();
     projectileView.dispose();

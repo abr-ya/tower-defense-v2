@@ -52,6 +52,23 @@ describe("createTowerView", () => {
     view.dispose();
   });
 
+  it("clears tower visuals while keeping the view group reusable", () => {
+    const scene = new Scene();
+    const view = createTowerView(scene, createStarterVisualRegistry());
+    const tower = placeTower();
+    view.add(tower);
+
+    view.clear();
+
+    const group = scene.getObjectByName("tower-view");
+    expect(group?.children).toHaveLength(0);
+
+    view.add(tower);
+    expect(group?.children).toHaveLength(1);
+
+    view.dispose();
+  });
+
   it("removes the view group on dispose", () => {
     const scene = new Scene();
     const view = createTowerView(scene, createStarterVisualRegistry());

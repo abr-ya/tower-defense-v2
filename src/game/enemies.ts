@@ -29,6 +29,7 @@ export interface EnemyRuntime {
   damageEnemy: (enemyId: string, amount: number) => boolean;
   damageAll: (amount: number) => void;
   getActive: () => EnemySnapshot[];
+  reset: () => void;
 }
 
 interface EnemyState {
@@ -124,5 +125,9 @@ export function createEnemyRuntime(options: EnemyRuntimeOptions): EnemyRuntime {
       }
     },
     getActive: () => [...active.values()].map(snapshot),
+    reset: () => {
+      active.clear();
+      nextId = 1;
+    },
   };
 }
