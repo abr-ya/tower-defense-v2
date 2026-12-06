@@ -22,6 +22,14 @@ body {
   height: 100%;
 }
 
+#game.is-placement {
+  cursor: crosshair;
+}
+
+#game.is-placement.is-placement-denied {
+  cursor: not-allowed;
+}
+
 .hud {
   position: fixed;
   inset: 0;

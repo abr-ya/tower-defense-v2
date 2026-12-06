@@ -5,7 +5,7 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-116.
+**Current focus:** TD-105.
 
 **Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (11/16) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (12/16) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -164,10 +164,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-116 — Tower placement ghost preview
 
-- **Status:** TODO · **Priority:** P1 · **Depends on:** TD-103
+- **Status:** DONE · **Priority:** P1 · **Depends on:** TD-103
 - **Scope:** After the player activates the build control, show a translucent ghost of the archer watchtower that follows the pointer and snaps to a hovered pad. Add a non-mutating placement check and use it to switch the ghost and cursor between neutral, allowed, and denied states: an empty affordable pad is allowed, an occupied or unaffordable pad is denied, and ground outside pads is neutral. Use transparency plus a colored pad ring and an allowed/not-allowed cursor rather than changing the tower's size. The ghost never mutates money or towers, is removed on placement, cancellation, or teardown, and is not raycast as a pad.
 - **Done when:** build mode shows the ghost; valid pads show the allowed state; occupied or unaffordable pads show the denied state; the pointer outside pads shows neutral; clicking a valid pad still places exactly one tower; the ghost disappears after success or cancellation; `canPlace` and ghost state are unit-tested; no console errors; the manual check is recorded.
 - **OpenSpec change:** `td-116-placement-ghost-preview`
+- **Archived:** `openspec/changes/archive/2026-12-06-td-116-placement-ghost-preview/`
 - **Note:** Scheduled after TD-104. UX-only follow-up; no new placement rules beyond a non-mutating `canPlace`.
 
 ### TD-105 — Wave trigger, victory, defeat, and restart

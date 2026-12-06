@@ -1,0 +1,4 @@
+schema: spec-driven
+created: 2026-12-06
+goal: Add a non-mutating tower placement ghost with allowed, denied, and neutral
+  hover states

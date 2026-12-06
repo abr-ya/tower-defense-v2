@@ -1,4 +1,12 @@
-import { Camera, Object3D, Raycaster, Vector2 } from "three";
+import {
+  Camera,
+  Object3D,
+  Plane,
+  Raycaster,
+  Vector2,
+  Vector3,
+} from "three";
+import type { WorldPoint } from "../map/types";
 
 export interface PadPickerOptions {
   canvas: HTMLCanvasElement;
@@ -6,6 +14,7 @@ export interface PadPickerOptions {
   padObjects: ReadonlyMap<string, Object3D>;
   onPick: (padId: string | null) => void;
   onCancel: () => void;
+  onHover?: (padId: string | null, point: WorldPoint | null) => void;
 }
 
 export interface PadPicker {
@@ -18,19 +27,18 @@ export function createPadPicker({
   padObjects,
   onPick,
   onCancel,
+  onHover,
 }: PadPickerOptions): PadPicker {
   const raycaster = new Raycaster();
   const pointer = new Vector2();
+  const groundPlane = new Plane(new Vector3(0, 1, 0), 0);
+  const groundPoint = new Vector3();
 
-  const handlePointerDown = (event: PointerEvent): void => {
-    if (event.button !== 0) {
-      return;
-    }
-
+  const setRayFromEvent = (event: PointerEvent): boolean => {
     const rect = canvas.getBoundingClientRect();
 
     if (rect.width === 0 || rect.height === 0) {
-      return;
+      return false;
     }
 
     pointer.set(
@@ -40,8 +48,46 @@ export function createPadPicker({
     camera.updateMatrixWorld();
     raycaster.setFromCamera(pointer, camera);
 
+    return true;
+  };
+
+  const pickPadId = (): string | null => {
     const [hit] = raycaster.intersectObjects([...padObjects.values()], true);
-    onPick(hit ? findPadId(hit.object) : null);
+    return hit ? findPadId(hit.object) : null;
+  };
+
+  const handlePointerDown = (event: PointerEvent): void => {
+    if (event.button !== 0 || !setRayFromEvent(event)) {
+      return;
+    }
+
+    onPick(pickPadId());
+  };
+
+  const handlePointerMove = (event: PointerEvent): void => {
+    if (!onHover || !setRayFromEvent(event)) {
+      return;
+    }
+
+    const padId = pickPadId();
+
+    if (padId) {
+      onHover(padId, null);
+      return;
+    }
+
+    const intersection = raycaster.ray.intersectPlane(groundPlane, groundPoint);
+
+    onHover(
+      null,
+      intersection
+        ? { x: groundPoint.x, z: groundPoint.z }
+        : null,
+    );
+  };
+
+  const handlePointerLeave = (): void => {
+    onHover?.(null, null);
   };
 
   const handleKeyDown = (event: KeyboardEvent): void => {
@@ -51,11 +97,15 @@ export function createPadPicker({
   };
 
   canvas.addEventListener("pointerdown", handlePointerDown);
+  canvas.addEventListener("pointermove", handlePointerMove);
+  canvas.addEventListener("pointerleave", handlePointerLeave);
   window.addEventListener("keydown", handleKeyDown);
 
   return {
     dispose: () => {
       canvas.removeEventListener("pointerdown", handlePointerDown);
+      canvas.removeEventListener("pointermove", handlePointerMove);
+      canvas.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("keydown", handleKeyDown);
     },
   };
