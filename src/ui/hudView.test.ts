@@ -39,4 +39,13 @@ describe("createHudView", () => {
 
     expect(createHudView(state).startDisabled).toBe(false);
   });
+
+  it("disables start after victory or defeat", () => {
+    const state = createGameState();
+    state.phase = "victory";
+    expect(createHudView(state).startDisabled).toBe(true);
+
+    state.phase = "defeat";
+    expect(createHudView(state).startDisabled).toBe(true);
+  });
 });

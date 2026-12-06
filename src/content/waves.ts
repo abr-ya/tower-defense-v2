@@ -10,3 +10,8 @@ export const MVP_WAVE: WaveDefinition = {
   enemyCount: 3,
   spawnInterval: 0.9,
 };
+
+/**
+ * Placeholder MVP match length. TD-205 replaces it with the twelve-wave schedule.
+ */
+export const MVP_WAVE_COUNT = 3;
