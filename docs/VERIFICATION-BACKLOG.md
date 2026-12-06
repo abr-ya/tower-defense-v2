@@ -12,7 +12,7 @@ Status values: `PENDING`, `CONFIRMED`, `FAILED`, `WAIVED` (with a reason).
 | VB-002 | TD-002 | Resize the window at several sizes; the scene stays undistorted and the camera framing remains usable. | CONFIRMED | Headless Chrome: lit ground/grid rendered; 900x600 at DPR 3 produced a 1800x1200 canvas (ratio capped at 2); one canvas after reload; no console errors. |
 | VB-003 | TD-101 | The visible road matches the waypoint route; enemies stay on the road at corners and near the goal. | PENDING | |
 | VB-004 | TD-104 | Tower targeting feels predictable; projectiles and hits are readable at normal camera distance. | CONFIRMED | Headless Chromium 158 at 1440×900. An archer on p4 fired cyan projectiles at a spawned enemy; health dropped, the enemy died, and gold moved 50 → 60 exactly once. An idle tower produced no projectiles before the spawn. No console errors. |
-| VB-005 | TD-105 | Complete a win, a loss, and a restart without reloading the page; no entities or state carry over. | PENDING | |
+| VB-005 | TD-117 | Complete a win, a loss, and a restart without reloading the page; no entities or state carry over. | PENDING | |
 | VB-006 | TD-106 | Shoot, hit, and death cues are audible, correctly timed, and free of autoplay errors. | PENDING | |
 | VB-007 | TD-107 | All six MVP success criteria from `docs/PROJECT.md` are confirmed in one session. | PENDING | |
 | VB-008 | TD-405 | Play the full two-lane map through twelve waves; check lane distribution, cross-lane targeting, leaks, and wave completion. | PENDING | |
