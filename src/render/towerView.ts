@@ -5,6 +5,7 @@ import type { VisualInstance, VisualRegistry } from "./visuals/types";
 export interface TowerView {
   add: (tower: Tower) => void;
   remove: (towerId: string) => void;
+  clear: () => void;
   dispose: () => void;
 }
 
@@ -41,6 +42,11 @@ export function createTowerView(
       entries.set(tower.id, visual);
     },
     remove: removeEntry,
+    clear: () => {
+      for (const towerId of [...entries.keys()]) {
+        removeEntry(towerId);
+      }
+    },
     dispose: () => {
       for (const towerId of [...entries.keys()]) {
         removeEntry(towerId);

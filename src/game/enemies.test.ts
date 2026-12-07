@@ -149,4 +149,14 @@ describe("createEnemyRuntime", () => {
       expect(enemy.health).toBe(75);
     }
   });
+
+  it("clears active enemies and restarts ids on reset", () => {
+    const runtime = createEnemyRuntime({ route: ROUTE });
+    runtime.spawnPair();
+
+    runtime.reset();
+
+    expect(runtime.getActive()).toHaveLength(0);
+    expect(runtime.spawn().id).toBe("enemy-1");
+  });
 });
