@@ -5,7 +5,7 @@ One backlog item equals one OpenSpec change and one review cycle. Work top-down 
 Status values: `TODO`, `IN PROGRESS`, `BLOCKED`, `DONE`.
 Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmosphere and polish.
 
-**Current focus:** TD-106.
+**Current focus:** TD-109.
 
 **Visual content plan:** [`plan-visual-content.md`](plan-visual-content.md) describes how visuals are authored for this project — the `visualKey` registry, the shared palette, gameplay footprints, the prototype workflow, and the placeholder → final upgrade ladder. The backlog keeps the source of truth for *when* work happens; the plan is the vocabulary and the rules for *how* it is built.
 
@@ -16,7 +16,7 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 | Milestone | Plan stage | Outcome | Status |
 | --- | --- | --- | --- |
 | 0 | Stage 0 | Project scaffold, base scene, loop, minimal HUD | Complete (5/5) |
-| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (14/18) |
+| 1 | Stage 1 | Core MVP: one road, one enemy, one tower | In progress (15/18) |
 | 2 | Stage 2 | Enemy roster and twelve-wave system | Not started |
 | 3 | Stage 3 | Four tower types and first balance pass | Not started |
 | 4 | Stage 4 | Full two-road map with river, bridges, castle | Not started |
@@ -191,10 +191,11 @@ Priority: `P0` is on the first MVP path, `P1` is core game content, `P2` is atmo
 
 ### TD-106 — MVP sound cues
 
-- **Status:** TODO · **Priority:** P0 · **Depends on:** TD-104
+- **Status:** DONE · **Priority:** P0 · **Depends on:** TD-104
 - **Scope:** Add an audio manager with shoot, hit, and enemy-death cues. Unlock audio on the first user gesture and expose a simple volume or mute control.
 - **Done when:** cues play on the matching gameplay events; no autoplay errors occur before user interaction; mute works; audio does not affect simulation.
 - **OpenSpec change:** `td-106-mvp-sound`
+- **Archived:** `openspec/changes/archive/2026-12-13-td-106-mvp-sound/`
 
 ### TD-109 — MVP background music and placeholder sound set
 
