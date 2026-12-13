@@ -4,7 +4,7 @@ Browser-based 3D tower defence game built with TypeScript and Three.js. The play
 
 ## Project status
 
-Stage 1 is in progress: the prototype map, reference dressing, enemy runtime, tower placement, tower combat, placement ghost preview, wave lifecycle, and match end/restart are in place. TD-106 (MVP sound cues) is the next item.
+Stage 1 is in progress: the prototype map, reference dressing, enemy runtime, tower placement, tower combat, placement ghost preview, wave lifecycle, match end/restart, and MVP combat cues with mute are in place. TD-109 (background music and placeholder sound set) is the next item.
 
 ## Development approach
 

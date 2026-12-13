@@ -1,4 +1,5 @@
 import "./style.css";
+import { createAudioManager } from "./audio/audioManager";
 import { BASIC_ENEMY_REWARD } from "./content/enemies";
 import { ARCHER_TOWER } from "./content/towers";
 import { MVP_WAVE } from "./content/waves";
@@ -49,6 +50,12 @@ const mapView = createMapView(
 );
 const store = createGameStateStore();
 const visuals = createStarterVisualRegistry();
+const audio = createAudioManager();
+const unlockAudio = (): void => {
+  void audio.unlock();
+};
+window.addEventListener("pointerdown", unlockAudio, { once: true });
+window.addEventListener("keydown", unlockAudio, { once: true });
 const enemyView = createEnemyView(viewport.scene, viewport.camera, visuals);
 const applyLeak = createCastleLeakHandler(store);
 const enemyRuntime = createEnemyRuntime({
@@ -69,8 +76,15 @@ const combat = createTowerCombat({
   getTowers: towerPlacement.getTowers,
   getEnemies: enemyRuntime.getActive,
   damageEnemy: enemyRuntime.damageEnemy,
+  onShoot: () => {
+    audio.play("shoot");
+  },
+  onHit: () => {
+    audio.play("hit");
+  },
   onKill: (_enemyId, reward) => {
     store.update({ money: store.getState().money + reward });
+    audio.play("enemy-death");
   },
   rewardPerKill: BASIC_ENEMY_REWARD,
 });
@@ -95,6 +109,9 @@ const hud = createHud({
   onStartWave: () => startWave(),
   onBuildTower: () => togglePlacement(),
   buildCost: ARCHER_TOWER.cost,
+  onToggleMute: () => {
+    hud.setMuted(audio.toggleMute());
+  },
   ...(developmentControls ? { developmentControls } : {}),
 });
 
@@ -321,6 +338,9 @@ loop.start();
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
     loop.stop();
+    window.removeEventListener("pointerdown", unlockAudio);
+    window.removeEventListener("keydown", unlockAudio);
+    audio.dispose();
     waveRuntime.reset();
     padPicker.dispose();
     matchOverlay.dispose();

@@ -42,6 +42,7 @@ function createHarness(options: HarnessOptions = {}) {
     position: { ...enemy.position },
   }));
   const kills: Array<{ id: string; reward: number }> = [];
+  const events: string[] = [];
 
   const combat = createTowerCombat({
     getTowers: () => towers,
@@ -62,8 +63,15 @@ function createHarness(options: HarnessOptions = {}) {
 
       return false;
     },
+    onShoot: (towerId) => {
+      events.push(`shoot:${towerId}`);
+    },
+    onHit: (enemyId, killed) => {
+      events.push(`hit:${enemyId}:${killed}`);
+    },
     onKill: (enemyId, reward) => {
       kills.push({ id: enemyId, reward });
+      events.push(`kill:${enemyId}`);
     },
     rewardPerKill: options.reward ?? 10,
   });
@@ -71,6 +79,7 @@ function createHarness(options: HarnessOptions = {}) {
   return {
     combat,
     kills,
+    events,
     enemies: () => enemies,
     setEnemies: (next: readonly EnemySnapshot[]) => {
       enemies = next.map((enemy) => ({
@@ -169,6 +178,48 @@ describe("createTowerCombat", () => {
 
     expect(harness.combat.getProjectiles()).toHaveLength(0);
     expect(harness.kills).toEqual([{ id: "enemy-1", reward: 10 }]);
+  });
+
+  it("reports shots and impacts in order, including a kill", () => {
+    const harness = createHarness({
+      towers: [makeTower({ damage: 20, projectileSpeed: 100 })],
+      enemies: [makeEnemy({ health: 20 })],
+    });
+
+    harness.combat.update(0.1);
+    harness.combat.update(0.1);
+
+    expect(harness.events).toEqual([
+      "shoot:tower-1",
+      "hit:enemy-1:true",
+      "kill:enemy-1",
+    ]);
+  });
+
+  it("reports a nonlethal hit", () => {
+    const harness = createHarness({
+      towers: [makeTower({ damage: 20, projectileSpeed: 100 })],
+      enemies: [makeEnemy({ health: 100 })],
+    });
+
+    harness.combat.update(0.1);
+    harness.combat.update(0.1);
+
+    expect(harness.events).toEqual(["shoot:tower-1", "hit:enemy-1:false"]);
+    expect(harness.kills).toHaveLength(0);
+  });
+
+  it("does not report a hit when the target disappears", () => {
+    const harness = createHarness({
+      towers: [makeTower({ projectileSpeed: 0.001 })],
+      enemies: [makeEnemy()],
+    });
+
+    harness.combat.update(0.01);
+    harness.setEnemies([]);
+    harness.combat.update(0.1);
+
+    expect(harness.events).toEqual(["shoot:tower-1"]);
   });
 
   it("does not apply damage or reward when the target disappears", () => {

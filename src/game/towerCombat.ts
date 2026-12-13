@@ -12,6 +12,8 @@ export interface TowerCombatOptions {
   getTowers: () => readonly Tower[];
   getEnemies: () => readonly EnemySnapshot[];
   damageEnemy: (enemyId: string, amount: number) => boolean;
+  onShoot?: (towerId: string) => void;
+  onHit?: (enemyId: string, killed: boolean) => void;
   onKill?: (enemyId: string, reward: number) => void;
   rewardPerKill?: number;
   hitRadius?: number;
@@ -86,6 +88,8 @@ export function createTowerCombat(options: TowerCombatOptions): TowerCombat {
           projectile.damage,
         );
 
+        options.onHit?.(projectile.targetId, killed);
+
         if (killed) {
           options.onKill?.(projectile.targetId, rewardPerKill);
         }
@@ -140,6 +144,7 @@ export function createTowerCombat(options: TowerCombatOptions): TowerCombat {
           damage: tower.definition.damage,
         });
         cooldowns.set(tower.id, tower.definition.fireInterval);
+        options.onShoot?.(tower.id);
       }
     },
     getProjectiles: () =>
