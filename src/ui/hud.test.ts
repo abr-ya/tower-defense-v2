@@ -1,9 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
-import { createDevelopmentControlEntries, formatBuildLabel } from "./hud";
+import {
+  createDevelopmentControlEntries,
+  formatBuildLabel,
+  formatMuteLabel,
+} from "./hud";
 
 describe("formatBuildLabel", () => {
   it("shows the archer cost", () => {
     expect(formatBuildLabel(50)).toBe("Build archer · 50g");
+  });
+});
+
+describe("formatMuteLabel", () => {
+  it("reflects the mute state", () => {
+    expect(formatMuteLabel(false)).toBe("Mute");
+    expect(formatMuteLabel(true)).toBe("Unmute");
   });
 });
 

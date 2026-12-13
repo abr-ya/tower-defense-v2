@@ -33,6 +33,7 @@ export interface HudOptions {
   onStartWave: () => void;
   onBuildTower: () => void;
   buildCost: number;
+  onToggleMute?: () => void;
   developmentControls?: DevelopmentControls;
 }
 
@@ -40,10 +41,15 @@ export interface Hud {
   dispose: () => void;
   setStatus: (message: string) => void;
   setPlacementMode: (active: boolean) => void;
+  setMuted: (muted: boolean) => void;
 }
 
 export function formatBuildLabel(cost: number): string {
   return `Build archer · ${cost}g`;
+}
+
+export function formatMuteLabel(muted: boolean): string {
+  return muted ? "Unmute" : "Mute";
 }
 
 interface StatElements {
@@ -56,6 +62,7 @@ export function createHud({
   onStartWave,
   onBuildTower,
   buildCost,
+  onToggleMute,
   developmentControls,
 }: HudOptions): Hud {
   const container = document.createElement("div");
@@ -88,6 +95,17 @@ export function createHud({
   startButton.className = "hud__start";
   startButton.textContent = "Start wave";
 
+  const muteButton = onToggleMute
+    ? document.createElement("button")
+    : null;
+
+  if (muteButton) {
+    muteButton.type = "button";
+    muteButton.className = "hud__mute";
+    muteButton.textContent = formatMuteLabel(false);
+    muteButton.setAttribute("aria-pressed", "false");
+  }
+
   const status = document.createElement("p");
   status.className = "hud__status";
   status.setAttribute("role", "status");
@@ -117,6 +135,11 @@ export function createHud({
   }
 
   actions.append(buildButton, startButton);
+
+  if (muteButton) {
+    actions.append(muteButton);
+  }
+
   bar.append(stats, actions);
   container.append(bar);
 
@@ -160,6 +183,14 @@ export function createHud({
   };
   buildButton.addEventListener("click", handleBuild);
 
+  const handleMute = (): void => {
+    onToggleMute?.();
+  };
+
+  if (muteButton) {
+    muteButton.addEventListener("click", handleMute);
+  }
+
   return {
     setStatus: (message) => {
       status.textContent = message;
@@ -168,10 +199,22 @@ export function createHud({
       buildButton.classList.toggle("is-active", active);
       buildButton.setAttribute("aria-pressed", String(active));
     },
+    setMuted: (muted) => {
+      if (!muteButton) {
+        return;
+      }
+
+      muteButton.textContent = formatMuteLabel(muted);
+      muteButton.setAttribute("aria-pressed", String(muted));
+    },
     dispose: () => {
       unsubscribe();
       startButton.removeEventListener("click", handleStart);
       buildButton.removeEventListener("click", handleBuild);
+
+      if (muteButton) {
+        muteButton.removeEventListener("click", handleMute);
+      }
 
       for (const { button, handler } of devButtons) {
         button.removeEventListener("click", handler);
